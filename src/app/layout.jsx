@@ -1,0 +1,21 @@
+import { Cormorant_Garamond, DM_Sans } from "next/font/google";
+import "./globals.css";
+import "./admin-theme.css";
+
+// Brand fonts: Cormorant Garamond for headings and the wordmark, DM Sans for everything else
+// (body, tables, forms, buttons). Downloaded at build time and self-hosted.
+const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-serif" });
+const sans = DM_Sans({ subsets: ["latin"], variable: "--font-sans" });
+
+export const metadata = {
+  title: "SHUNYA",
+  description: "SHUNYA admin panel",
+};
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en" className={`${serif.variable} ${sans.variable}`}>
+      <body>{children}</body>
+    </html>
+  );
+}

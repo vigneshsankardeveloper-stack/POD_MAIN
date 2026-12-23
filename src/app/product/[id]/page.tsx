@@ -4,48 +4,50 @@ import Link from "next/link";
 import { use, useEffect, useMemo, useState } from "react";
 import { useCart } from "@/components/CartProvider";
 import { rupees, storeApi } from "@/lib/store";
+import type { Product, SizeChart, Style } from "@/lib/types";
 import Mockup from "@/components/Mockup";
+import WishButton from "@/components/WishButton";
 import SizeChartDiagram, { productKind } from "@/components/SizeChartDiagram";
 
-const STOCK_LABEL = { low: "Only a few left", out: "Out of stock" };
+const STOCK_LABEL: Record<string, string> = { low: "Only a few left", out: "Out of stock" };
 // Same columns the admin uses for each product kind (productKind: type name, else category).
 const CHART_COLUMNS = {
   clothing: [{ key: "chest", label: "Chest (in)" }, { key: "length", label: "Length (in)" }],
   prints: [{ key: "finished", label: "Frame size" }, { key: "print", label: "Print size" }],
   accessories: [{ key: "dimensions", label: "Dimensions" }],
 };
-const parseChart = (c) => { try { return (typeof c === "string" ? JSON.parse(c) : c) || {}; } catch { return {}; } };
+const parseChart = (c: Style["sizeChart"]): SizeChart => { try { return (typeof c === "string" ? JSON.parse(c) : c) || {}; } catch { return {}; } };
 
-export default function ProductPage({ params }) {
+export default function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { add } = useCart();
-  const [product, setProduct] = useState(null);
+  const [product, setProduct] = useState<Product | null>(null);
   const [error, setError] = useState("");
-  const [styleId, setStyleId] = useState(null);
-  const [colourId, setColourId] = useState(null);
-  const [size, setSize] = useState(null);
+  const [styleId, setStyleId] = useState<number | null>(null);
+  const [colourId, setColourId] = useState<number | null>(null);
+  const [size, setSize] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
 
   useEffect(() => {
-    storeApi(`/products/${id}`)
+    storeApi<Product>(`/products/${id}`)
       .then((p) => {
         setProduct(p);
-        const style = p.styles.find((s) => s.id === p.defaultStyleId) || p.styles[0];
+        const style = p.styles.find((s) => s.productStyleId === p.defaultProductStyleId) || p.styles[0];
         if (style) {
-          setStyleId(style.id);
-          setColourId((style.colours.find((c) => c.id === p.defaultColourId) || style.colours[0])?.id ?? null);
+          setStyleId(style.productStyleId);
+          setColourId((style.colours.find((c) => c.styleColourId === p.defaultStyleColourId) || style.colours[0])?.styleColourId ?? null);
         }
         document.title = `${p.seoTitle || p.title} · Shunya Store`;
       })
       .catch((e) => setError(e.status === 404 ? "This product isn't available." : e.message));
   }, [id]);
 
-  const style = product?.styles.find((s) => s.id === styleId);
-  const skus = useMemo(() => style?.skus.filter((s) => s.colourId === colourId) || [], [style, colourId]);
+  const style = product?.styles.find((s) => s.productStyleId === styleId);
+  const skus = useMemo(() => style?.skus.filter((s) => s.styleColourId === colourId) || [], [style, colourId]);
   const sku = skus.find((s) => s.size === size);
-  const colour = style?.colours.find((c) => c.id === colourId);
+  const colour = style?.colours.find((c) => c.styleColourId === colourId);
 
   if (error) return <p className="notice error">{error} <Link href="/">Back to shop</Link></p>;
   if (!product) return <p className="notice">Loading…</p>;
@@ -55,18 +57,19 @@ export default function ProductPage({ params }) {
   const chartCols = CHART_COLUMNS[productKind(product.productType)] || CHART_COLUMNS.accessories;
   const chart = parseChart(style.sizeChart);
   const sizeOrder = [...new Set(style.skus.map((k) => k.size))];
-  const chartRows = sizeOrder.map((sz) => [sz, chart[sz] || {}]).filter(([, v]) => chartCols.some((c) => v[c.key]));
+  const chartRows = sizeOrder.map((sz) => [sz, chart[sz] || {}] as const).filter(([, v]) => chartCols.some((c) => v[c.key]));
   const guideSize = chartRows.some(([sz]) => sz === size) ? size : chartRows[0]?.[0];
   const canAdd = sku && sku.stockStatus !== "out";
 
-  const pickStyle = (s) => {
-    setStyleId(s.id);
-    if (!s.colours.some((c) => c.id === colourId)) setColourId(s.colours[0]?.id ?? null);
+  const pickStyle = (s: Style) => {
+    setStyleId(s.productStyleId);
+    if (!s.colours.some((c) => c.styleColourId === colourId)) setColourId(s.colours[0]?.styleColourId ?? null);
     setSize(null);
   };
 
   const addToCart = () => {
-    add({ skuId: sku.id, listingId: product.id, title: product.title, productType: product.productType.name, style: style.name, colour: colour?.name, size: sku.size, price: sku.price, image: product.image, qty });
+    if (!sku) return;
+    add({ skuId: sku.skuId, listingId: product.listingId, title: product.title, productType: product.productType.name, style: style.name, colour: colour?.name, size: sku.size, price: sku.price, image: product.image, qty });
     setAdded(true);
     setTimeout(() => setAdded(false), 2500);
   };
@@ -89,7 +92,7 @@ export default function ProductPage({ params }) {
             <legend>Style</legend>
             <div className="chips">
               {product.styles.map((s) => (
-                <button key={s.id} className={`chip ${s.id === styleId ? "on" : ""}`} onClick={() => pickStyle(s)}>{s.name}</button>
+                <button key={s.productStyleId} className={`chip ${s.productStyleId === styleId ? "on" : ""}`} onClick={() => pickStyle(s)}>{s.name}</button>
               ))}
             </div>
           </fieldset>
@@ -99,7 +102,7 @@ export default function ProductPage({ params }) {
           <legend>Colour{colour ? `: ${colour.name}` : ""}</legend>
           <div className="swatches">
             {style.colours.map((c) => (
-              <button key={c.id} title={c.name} aria-label={c.name} aria-pressed={c.id === colourId} className={`swatch ${c.id === colourId ? "on" : ""}`} style={{ background: c.hex }} onClick={() => { setColourId(c.id); setSize(null); }} />
+              <button key={c.styleColourId} title={c.name} aria-label={c.name} aria-pressed={c.styleColourId === colourId} className={`swatch ${c.styleColourId === colourId ? "on" : ""}`} style={{ background: c.hex }} onClick={() => { setColourId(c.styleColourId); setSize(null); }} />
             ))}
           </div>
         </fieldset>
@@ -111,7 +114,7 @@ export default function ProductPage({ params }) {
           </legend>
           {guideOpen && chartRows.length > 0 && (
             <div className="size-guide">
-              <SizeChartDiagram kind={productKind(product.productType)} box={style.printBox} image={colour?.image || style.image} size={guideSize} values={chart[guideSize] || {}} />
+              <SizeChartDiagram kind={productKind(product.productType)} box={style.printBox} image={colour?.image || style.image} size={guideSize} values={chart[guideSize ?? ""] || {}} />
               <table>
                 <thead><tr><th>Size</th>{chartCols.map((c) => <th key={c.key}>{c.label}</th>)}</tr></thead>
                 <tbody>
@@ -125,7 +128,7 @@ export default function ProductPage({ params }) {
           )}
           <div className="chips">
             {skus.map((s) => (
-              <button key={s.id} disabled={s.stockStatus === "out"} className={`chip ${s.size === size ? "on" : ""}`} onClick={() => setSize(s.size)}>{s.size}</button>
+              <button key={s.skuId} disabled={s.stockStatus === "out"} className={`chip ${s.size === size ? "on" : ""}`} onClick={() => setSize(s.size)}>{s.size}</button>
             ))}
           </div>
           {sku && STOCK_LABEL[sku.stockStatus] && <p className="small warn">{STOCK_LABEL[sku.stockStatus]}</p>}
@@ -134,6 +137,7 @@ export default function ProductPage({ params }) {
         <div className="buy">
           <input type="number" min={1} max={10} value={qty} onChange={(e) => setQty(Math.max(1, Math.min(10, Number(e.target.value) || 1)))} aria-label="Quantity" className="qty" />
           <button className="btn" disabled={!canAdd} onClick={addToCart}>{!sku ? "Choose a size" : canAdd ? "Add to cart" : "Out of stock"}</button>
+          <WishButton listingId={product.listingId} title={product.title} className="wish-inline" />
         </div>
         {added && <p className="small ok">Added to cart. <Link href="/cart">View cart</Link></p>}
 

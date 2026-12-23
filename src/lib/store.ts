@@ -1,8 +1,8 @@
 // API and money helpers for the storefront. Prices come from the API in integer paise.
 const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
-export const rupees = (paise) => money.format(Number(paise || 0) / 100);
+export const rupees = (paise?: number | string | null) => money.format(Number(paise || 0) / 100);
 
-export async function storeApi(path) {
+export async function storeApi<T>(path: string): Promise<T> {
   let res;
   try {
     res = await fetch(`/api/store${path}`, { signal: AbortSignal.timeout(20000) });

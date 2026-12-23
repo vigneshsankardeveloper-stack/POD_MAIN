@@ -1,11 +1,23 @@
 "use client";
 import { useEffect, useState } from "react";
+import type { Box, ChartRow } from "@/lib/types";
 
 // Measurement diagram for the size chart: arrows over the product photo (or a simple outline when there is none)
 // showing what each column means, with the selected size's values on the arrows.
 // category: clothing | prints | accessories. values: { chest, length } / { finished, print } / { dimensions }.
 
-const Arrow = ({ x1, y1, x2, y2, label, value, side = "above" }) => {
+interface ArrowSpec {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  label: string;
+  value?: string;
+  side?: string; // above | below | left | right
+}
+export type Kind = "clothing" | "prints" | "accessories";
+
+const Arrow = ({ x1, y1, x2, y2, label, value, side = "above" }: ArrowSpec) => {
   const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
   const vertical = Math.abs(x2 - x1) < Math.abs(y2 - y1);
   const text = value ? `${label}: ${value}` : label;
@@ -22,7 +34,7 @@ const Arrow = ({ x1, y1, x2, y2, label, value, side = "above" }) => {
 };
 
 // Simple outlines used when there is no product photo yet (400 × 400 viewBox).
-const Outline = ({ category }) => {
+const Outline = ({ category }: { category: Kind }) => {
   if (category === "clothing") {
     return <path className="scd-outline" d="M152 62 L100 78 L38 132 L70 182 L116 160 L116 362 L284 362 L284 160 L330 182 L362 132 L300 78 L248 62 Q200 104 152 62 Z" />;
   }
@@ -44,7 +56,7 @@ const Outline = ({ category }) => {
 
 // Which layout a product gets: from its type's name first (a "Photo Frame" filed under accessories is still a
 // frame), else its category.
-export const productKind = (productType) => {
+export const productKind = (productType?: { name?: string; slug?: string; category?: string } | null): Kind => {
   const name = `${productType?.name || ""} ${productType?.slug || ""}`.toLowerCase();
   if (/shirt|tee|hoodie|sweat|top|kurta|polo|jacket/.test(name)) return "clothing";
   if (/frame|poster|print|canvas|wall art|painting/.test(name)) return "prints";
@@ -52,11 +64,11 @@ export const productKind = (productType) => {
   return productType?.category === "clothing" || productType?.category === "prints" ? productType.category : "accessories";
 };
 
-const clamp = (v) => Math.max(10, Math.min(390, v));
+const clamp = (v: number) => Math.max(10, Math.min(390, v));
 
 // Arrows for each kind. With a print box (fractions of the photo) they are placed around the product on the
 // photo; without one they use fixed positions that suit the outline drawings.
-const arrowsFor = (kind, r, values) => {
+const arrowsFor = (kind: Kind, r: Box | null, values: ChartRow): ArrowSpec[] => {
   // r: the print box in the 400 × 400 viewBox, or null.
   if (kind === "clothing") {
     if (!r) return [{ x1: 118, y1: 175, x2: 282, y2: 175, label: "Chest", value: values.chest && `${values.chest}″`, side: "above" }, { x1: 300, y1: 70, x2: 300, y2: 360, label: "Length", value: values.length && `${values.length}″`, side: "left" }];
@@ -80,9 +92,17 @@ const arrowsFor = (kind, r, values) => {
 };
 
 // kind: clothing | prints | accessories (see productKind; a bare category also works). box: the front print area.
-export default function SizeChartDiagram({ category, kind, image, box, size, values = {} }) {
-  const cat = kind || (category === "clothing" || category === "prints" ? category : "accessories");
-  const [aspect, setAspect] = useState(null);
+interface SizeChartDiagramProps {
+  category?: string;
+  kind?: Kind;
+  image?: string | null;
+  box?: Box | null;
+  size?: string | null;
+  values?: ChartRow;
+}
+export default function SizeChartDiagram({ category, kind, image, box, size, values = {} }: SizeChartDiagramProps) {
+  const cat: Kind = kind || (category === "clothing" || category === "prints" ? category : "accessories");
+  const [aspect, setAspect] = useState<number | null>(null);
   useEffect(() => {
     if (!image) return setAspect(null);
     const img = new Image();
@@ -90,7 +110,7 @@ export default function SizeChartDiagram({ category, kind, image, box, size, val
     img.src = image;
   }, [image]);
   // Where the photo sits inside the square viewBox (preserveAspectRatio meet), then the print box on it.
-  let r = null;
+  let r: Box | null = null;
   if (image && aspect && box && box.w > 0) {
     const iw = aspect >= 1 ? 400 : 400 * aspect, ih = aspect >= 1 ? 400 / aspect : 400;
     const ix = (400 - iw) / 2, iy = (400 - ih) / 2;

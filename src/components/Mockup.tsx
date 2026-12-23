@@ -3,9 +3,20 @@
 // rendered: a server render of the design on the photo (realistic mockup); shown when set and it loads.
 // Without a photo it falls back to the artwork alone on a tinted tile.
 import { useState } from "react";
+import type { Box } from "@/lib/types";
 
-export default function Mockup({ rendered, baseImage, printBox, art, alt, tint, className = "" }) {
-  const [failed, setFailed] = useState(null);
+interface MockupProps {
+  rendered?: string | null;
+  baseImage?: string | null;
+  printBox?: Box | null;
+  art?: string | null;
+  alt: string;
+  tint?: string;
+  className?: string;
+}
+
+export default function Mockup({ rendered, baseImage, printBox, art, alt, tint, className = "" }: MockupProps) {
+  const [failed, setFailed] = useState<string | null>(null);
   if (rendered && failed !== rendered) {
     return (
       <div className={`mockup ${className}`}>

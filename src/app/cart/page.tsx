@@ -12,14 +12,14 @@ export default function CartPage() {
     <div className="cart">
       <h1>Your cart</h1>
       {items.map((i) => (
-        <div key={i.skuId} className="line">
+        <div key={`${i.listingId}-${i.skuId}`} className="line">
           <Link href={`/product/${i.listingId}`} className="line-thumb">{i.image && <img src={i.image} alt="" />}</Link>
           <div className="line-info">
             <Link href={`/product/${i.listingId}`} className="card-title">{i.title}</Link>
             <div className="muted small">{[i.productType, i.style, i.colour, i.size].filter(Boolean).join(" · ")}</div>
-            <button className="link small" onClick={() => remove(i.skuId)}>Remove</button>
+            <button className="link small" onClick={() => remove(i)}>Remove</button>
           </div>
-          <input type="number" min={1} max={10} value={i.qty} onChange={(e) => setQty(i.skuId, Number(e.target.value) || 1)} className="qty" aria-label={`Quantity of ${i.title}`} />
+          <input type="number" min={1} max={10} value={i.qty} onChange={(e) => setQty(i, Number(e.target.value) || 1)} className="qty" aria-label={`Quantity of ${i.title}`} />
           <div className="line-price">{rupees(i.price * i.qty)}</div>
         </div>
       ))}

@@ -1,12 +1,12 @@
 -- Admin panel auth tables: roles, menus, menu_roles_association, users.
--- The app also creates these on startup (utils/syncModels.js); this file is
+-- The app also creates these on startup (utils/syncModels.ts); this file is
 -- for setting up a database by hand. Columns match the models in models/.
 
 CREATE TABLE IF NOT EXISTS roles (
   id          INT AUTO_INCREMENT PRIMARY KEY,
   roleCode    VARCHAR(50)  NOT NULL UNIQUE,
   roleName    VARCHAR(100) NOT NULL,
-  -- audit columns (every table has these; see utils/audit.js)
+  -- audit columns (every table has these; see utils/audit.ts)
   isActive    TINYINT(1)   NOT NULL DEFAULT 1,
   isRemoved   TINYINT(1)   NOT NULL DEFAULT 0,
   createdAt   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS menus (
   icon        VARCHAR(100),
   parentId    INT,                      -- NULL = top-level menu
   sortOrder   INT          DEFAULT 0,
-  -- audit columns (every table has these; see utils/audit.js)
+  -- audit columns (every table has these; see utils/audit.ts)
   isActive    TINYINT(1)   NOT NULL DEFAULT 1,
   isRemoved   TINYINT(1)   NOT NULL DEFAULT 0,
   createdAt   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS menu_roles_association (
   isReadable  TINYINT(1) DEFAULT 1,
   isWritable  TINYINT(1) DEFAULT 0,
   isDeletable TINYINT(1) DEFAULT 0,
-  -- audit columns (every table has these; see utils/audit.js)
+  -- audit columns (every table has these; see utils/audit.ts)
   isActive    TINYINT(1)   NOT NULL DEFAULT 1,
   isRemoved   TINYINT(1)   NOT NULL DEFAULT 0,
   createdAt   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -66,12 +66,12 @@ CREATE TABLE IF NOT EXISTS users (
   email             VARCHAR(150),
   phone             VARCHAR(20),
   dateOfBirth       DATE,
-  password          VARCHAR(64)  NOT NULL,   -- SHA-256 hex (utils/hashings.js)
+  password          VARCHAR(64)  NOT NULL,   -- SHA-256 hex (utils/hashings.ts)
   roleId            INT          NOT NULL,
   verificationCode  VARCHAR(20),             -- login OTP, cleared after use
   expirationTime    DATETIME,                -- OTP expiry (5 minutes after sending)
   isVerified        TINYINT(1)   DEFAULT 0,
-  -- audit columns (every table has these; see utils/audit.js)
+  -- audit columns (every table has these; see utils/audit.ts)
   isActive    TINYINT(1)   NOT NULL DEFAULT 1,
   isRemoved   TINYINT(1)   NOT NULL DEFAULT 0,
   createdAt   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,

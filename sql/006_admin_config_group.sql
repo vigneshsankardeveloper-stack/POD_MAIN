@@ -1,5 +1,5 @@
 -- "Admin Config" parent menu holding User, Role and Menu Management (SUPER_ADMIN only).
--- ADMIN keeps Home only. SUPER_ADMIN always has every menu (see routes/layout.js).
+-- ADMIN keeps Home only. SUPER_ADMIN always has every menu (see routes/layout.ts).
 INSERT INTO menus (menuName, route, icon, parentId, sortOrder, isActive, isRemoved, createdAt, updatedAt)
 SELECT 'Admin Config', '/admin-config', 'lockCheck', NULL, 90, 1, 0, NOW(), NOW() FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM menus WHERE route = '/admin-config' AND isRemoved = 0);

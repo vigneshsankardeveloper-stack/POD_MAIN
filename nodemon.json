@@ -1,5 +1,0 @@
-{
-  "watch": ["app.js", "routes", "middlewares", "utils", "models", "services", "cronJobs"],
-  "ignore": ["temp/**"],
-  "ext": "js,json"
-}

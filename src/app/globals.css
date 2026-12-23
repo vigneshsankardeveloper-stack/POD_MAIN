@@ -61,9 +61,7 @@ small.muted { display: block; font-size: 12.5px; }
 .loader-ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(244, 182, 194, 0.35); border-top-color: var(--rose); animation: spin 0.9s linear infinite; }
 .loader-lotus { animation: lotus-breathe 1.6s ease-in-out infinite; }
 @keyframes lotus-breathe { 0%, 100% { transform: scale(0.88); opacity: 0.7; } 50% { transform: scale(1); opacity: 1; } }
-.loader-label { font-family: var(--serif); font-size: 19px; font-weight: 600; color: var(--green); }
 td.loading-cell { padding: 34px !important; }
-td.loading-cell .loader-label { font-size: 17px; }
 
 /* Spaced capitals, like "BRAND IDENTITY" / "COLOR PALETTE" on the board */
 .eyebrow, th, .field > span {
@@ -1922,3 +1920,167 @@ button.account-item:focus-visible { outline: 2px solid var(--rose); outline-offs
 .upload-key-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #8c918a; }
 .upload-key-btn { flex: none; padding: 4px 12px; border-radius: 6px; background: var(--surface-2, #efece5); color: var(--text); font-size: 12.5px; font-weight: 500; cursor: pointer; }
 .upload-key.disabled .upload-key-btn { cursor: not-allowed; opacity: 0.6; }
+
+
+/* Deepa's sign-in surprise (DeepaSmile) */
+.deepa-smile { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: rgba(20, 28, 22, 0.72); backdrop-filter: blur(4px); }
+.deepa-smile-card { width: min(420px, 100%); max-height: calc(100vh - 32px); overflow: auto; display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; padding: 20px; border-radius: 20px; background: #fff; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35); }
+.deepa-smile-art { position: relative; display: block; width: min(100%, calc(52vh * 533 / 720)); animation: deepa-bob 2.4s ease-in-out infinite; cursor: pointer; outline: none; }
+.deepa-smile-art img { display: block; width: 100%; height: auto; }
+/* Cheek spots in percent of the sticker, so they stay on her face at any size. */
+.deepa-blush { position: absolute; width: 13%; height: 6%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 70, 110, 0.75), rgba(255, 70, 110, 0)); opacity: 0; transform: scale(0.6); transition: opacity 0.35s ease, transform 0.35s ease; pointer-events: none; }
+.deepa-blush.left { left: 31%; top: 41.5%; }
+.deepa-blush.right { left: 53.5%; top: 40.5%; }
+.deepa-smile-art.blushing .deepa-blush { opacity: 1; transform: scale(1.15); }
+.deepa-smile-art.blushing { filter: drop-shadow(0 0 18px rgba(255, 105, 140, 0.45)); }
+.deepa-smile-card h2 { margin: 0; font-size: 1.6rem; }
+.deepa-smile-card label { font-weight: 600; }
+.deepa-smile-card input { width: 100%; padding: 10px 14px; border: 1px solid #cfd8d2; border-radius: 12px; font: inherit; text-align: center; }
+.deepa-smile-wrong { margin: 0; color: #c0392b; font-weight: 600; }
+@keyframes deepa-bob { 50% { transform: translateY(-6px) rotate(-1.5deg); } }
+.deepa-heart { position: absolute; top: 48%; font-style: normal; line-height: 1; color: #ff4f7b; text-shadow: 0 2px 6px rgba(255, 79, 123, 0.35); opacity: 0; pointer-events: none; }
+.deepa-smile-art.blushing .deepa-heart { animation: deepa-heart-float 2.2s ease-out infinite; }
+@keyframes deepa-heart-float {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  15% { opacity: 1; transform: translate(calc(var(--drift) * 0.3), -20px) scale(1); }
+  100% { opacity: 0; transform: translate(var(--drift), -180px) scale(1.15) rotate(12deg); }
+}
+@media (prefers-reduced-motion: reduce) { .deepa-smile-art { animation: none; } .deepa-blush { transition: none; } .deepa-smile-art.blushing .deepa-heart { animation: none; opacity: 1; } }
+
+/* The nudge above the sticker: wiggles until she hovers, then turns pink. */
+.deepa-smile-hint { margin: 0; font-weight: 700; color: #b23a5e; animation: deepa-nudge 1.6s ease-in-out infinite; }
+.deepa-smile-hint.on { color: #ff4f7b; animation: none; }
+@keyframes deepa-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px) rotate(-1deg); } }
+@media (prefers-reduced-motion: reduce) { .deepa-smile-hint { animation: none; } }
+
+/* Flowers at her ears (percent of the sticker, like the cheeks). */
+.deepa-flower { position: absolute; width: 10%; aspect-ratio: 1; font-style: normal; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)); animation: deepa-sway 2.6s ease-in-out infinite; transform-origin: 50% 50%; }
+.deepa-flower svg { display: block; }
+.deepa-flower.ear { left: 65%; top: 36.5%; }
+.deepa-smile-art.blushing .deepa-flower { animation-duration: 1s; }
+@keyframes deepa-sway { 0%, 100% { transform: rotate(-10deg) scale(1); } 50% { transform: rotate(10deg) scale(1.08); } }
+
+/* Pretend pointer: glides in from the corner onto her, "presses", and repeats until she hovers. */
+.deepa-cursor { position: absolute; left: 50%; top: 45%; font-style: normal; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.3)); animation: deepa-cursor 2.4s ease-in-out infinite; }
+.deepa-cursor::after { content: ""; position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #ff4f7b; opacity: 0; animation: deepa-cursor-ring 2.4s ease-out infinite; }
+@keyframes deepa-cursor {
+  0% { transform: translate(120px, 150px); opacity: 0; }
+  15% { opacity: 1; }
+  55%, 70% { transform: translate(0, 0); }
+  62% { transform: translate(0, 0) scale(0.85); }
+  90% { transform: translate(0, 0); opacity: 1; }
+  100% { transform: translate(0, 0); opacity: 0; }
+}
+@keyframes deepa-cursor-ring { 0%, 58% { opacity: 0; transform: scale(0.4); } 64% { opacity: 1; } 85%, 100% { opacity: 0; transform: scale(2.2); } }
+
+/* The question slides in after her first hover. */
+.deepa-smile-ask { width: 100%; display: flex; flex-direction: column; gap: 10px; align-items: center; animation: deepa-rise 0.4s ease-out; }
+@keyframes deepa-rise { from { opacity: 0; transform: translateY(8px); } }
+
+/* Confetti over the whole screen for the right answer. */
+.deepa-confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 1001; }
+.deepa-confetti i { position: absolute; top: -20px; border-radius: 2px; animation-name: deepa-confetti-fall; animation-timing-function: cubic-bezier(0.3, 0.6, 0.5, 1); animation-fill-mode: both; }
+@keyframes deepa-confetti-fall { to { transform: translate(var(--drift), 105vh) rotate(var(--spin)); } }
+
+@media (prefers-reduced-motion: reduce) { .deepa-flower, .deepa-cursor, .deepa-cursor::after, .deepa-smile-ask { animation: none; } .deepa-confetti i { animation-duration: 0.01s !important; } }
+
+/* The chill quote and her song button. */
+.deepa-smile-quote { margin: 0; padding: 10px 14px; border-left: 4px solid #ff4f7b; border-radius: 10px; background: #fff3f6; color: #7a2a44; font-style: italic; font-weight: 600; overflow-wrap: anywhere; }
+.deepa-smile-quote span { display: block; }
+.deepa-song { width: 100%; aspect-ratio: 16 / 9; max-height: 22vh; border: 0; border-radius: 12px; animation: deepa-rise 0.4s ease-out; }
+
+/* White hearts falling behind the card while her song plays: they rock gently as they drift down. */
+.deepa-shower { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.deepa-shower i { position: absolute; top: -60px; font-style: normal; line-height: 1; animation-name: deepa-shower-fall; animation-timing-function: linear; animation-iteration-count: infinite; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25)); }
+.deepa-smile-card { position: relative; z-index: 1; } /* above the falling flowers */
+@keyframes deepa-shower-fall {
+  0% { transform: translate(0, 0) rotate(var(--tilt)); }
+  25% { transform: translate(calc(var(--sway) * 0.6), 30vh) rotate(calc(var(--tilt) * -1 + 15deg)); }
+  50% { transform: translate(var(--sway), 60vh) rotate(var(--tilt)); }
+  75% { transform: translate(calc(var(--sway) * 0.4), 90vh) rotate(calc(var(--tilt) * -1 - 15deg)); }
+  100% { transform: translate(0, calc(100vh + 160px)) rotate(var(--tilt)); }
+}
+@media (prefers-reduced-motion: reduce) { .deepa-shower { display: none; } }
+
+/* ---- Dashboard: layout from the reference (rounded cards, one highlighted headline card, dark cards, round arrows in
+   cut-out corners); colours and type are the admin theme's own (green, rose, blush, cream; serif headings). ---- */
+.dash-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.dash-periods { display: inline-flex; gap: 4px; padding: 5px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
+.dash-periods button { display: inline-flex; align-items: center; gap: 7px; padding: 7px 15px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 13.5px; cursor: pointer; }
+.dash-periods button i { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
+.dash-periods button:hover:not(.on) { background: var(--surface-2); }
+.dash-periods button.on { background: var(--green); color: var(--canvas); font-weight: 600; }
+.dash-periods button.on i { background: var(--blush); }
+.dash-periods button:focus-visible { outline: none; box-shadow: var(--ring); }
+
+.dash-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 300px); gap: 16px; align-items: start; }
+.dash-main, .dash-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.dash-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.dash-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; }
+
+.dash-card { position: relative; min-width: 0; padding: 20px 22px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--soft-shadow); color: var(--ink); }
+.dash-card > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 48px 12px 0; flex-wrap: wrap; }
+.dash-card h2 { margin: 0; font-size: 19px; font-weight: 600; }
+/* The corner arrow sits in a ring of the page colour, which reads as a notch cut out of the card. */
+.dash-corner { position: absolute; top: -6px; right: -6px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--surface); color: var(--green); border: 1px solid var(--line-strong); box-shadow: 0 0 0 7px var(--canvas); transition: background 0.2s, color 0.2s, transform 0.2s; }
+.dash-corner:hover, .dash-corner:focus-visible { background: var(--green); color: var(--blush); transform: rotate(45deg); outline: none; }
+
+.dash-kpi { display: flex; flex-direction: column; gap: 10px; min-height: 150px; border: 0; background: var(--green); color: var(--canvas); }
+.dash-kpi h2 { margin-right: 44px; font-size: 17px; color: var(--canvas); }
+.dash-kpi.lit { background: var(--blush); color: var(--green-dark); }
+.dash-kpi.lit h2 { color: var(--green-dark); }
+.dash-kpi strong { margin-top: auto; font-family: var(--serif); font-size: clamp(24px, 2.3vw, 34px); font-weight: 600; font-variant-numeric: lining-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-kpi footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dash-kpi small { font-size: 12px; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.dash-trend { flex-shrink: 0; padding: 3px 10px; border-radius: 999px; background: var(--surface); color: var(--success); font-size: 12.5px; font-weight: 600; }
+.dash-trend.down { color: var(--danger); }
+.dash-trend.flat { color: var(--muted); }
+.dash-tops .dash-trend { background: var(--success-soft); }
+
+.dash-legend { display: inline-flex; gap: 14px; }
+.dash-legend button { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; color: var(--muted); cursor: pointer; }
+.dash-legend button.on { color: var(--ink); font-weight: 600; }
+.dash-legend i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+.dash-legend i.lit { background: var(--rose); }
+.dash-chart { display: block; width: 100%; height: auto; }
+.dash-chart .dash-gridline { stroke: var(--line); stroke-width: 1; }
+.dash-axis { fill: var(--muted); font-size: 11px; }
+.dash-line { fill: none; stroke: var(--rose); stroke-width: 2.5; stroke-linecap: round; }
+.dash-area { fill: var(--blush-soft); opacity: 0.8; }
+.dash-dot { fill: var(--green); stroke: var(--blush); stroke-width: 3; }
+.dash-pill { fill: var(--green); }
+.dash-pill-text { fill: var(--canvas); font-size: 13px; font-weight: 600; }
+
+.dash-table-wrap { overflow-x: auto; }
+.dash-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.dash-table th { padding: 9px 10px; text-align: left; font-weight: 600; color: var(--ink); background: var(--table-head); white-space: nowrap; }
+.dash-table th:first-child { border-radius: 10px 0 0 10px; }
+.dash-table th:last-child { border-radius: 0 10px 10px 0; }
+.dash-table td { padding: 11px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.dash-table tr:last-child td { border-bottom: 0; }
+.dash-table a { color: var(--green); text-decoration: none; font-weight: 600; }
+.dash-table a:hover { color: var(--rose); text-decoration: underline; }
+.dash-status { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: 12.5px; }
+.dash-status.s-delivered, .dash-status.s-completed { background: var(--success-soft); color: var(--success); }
+.dash-status.s-confirmed, .dash-status.s-in, .dash-status.s-packed, .dash-status.s-shipped, .dash-status.s-out { background: var(--warning-soft); color: var(--warning); }
+.dash-status.s-cancelled, .dash-status.s-return, .dash-status.s-rto { background: var(--danger-soft); color: var(--danger); }
+
+.dash-tops ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.dash-tops li { display: flex; align-items: center; gap: 12px; }
+.dash-tops-icon { flex-shrink: 0; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--blush-soft); border: 1px solid var(--blush); color: var(--rose); }
+.dash-tops-name { flex: 1; min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.dash-meter > div { display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 8px; }
+.dash-bar { display: block; height: 14px; border-radius: 999px; background: repeating-linear-gradient(115deg, var(--line-strong) 0 4px, transparent 4px 8px); overflow: hidden; }
+.dash-bar i { display: block; height: 100%; min-width: 14px; border-radius: 999px; background: var(--rose); }
+.dash-ops dl { margin: 16px 0 0; display: flex; flex-direction: column; gap: 10px; }
+.dash-ops dl div { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; }
+.dash-ops dt { color: var(--muted); }
+.dash-ops dd { margin: 0; font-weight: 600; color: var(--ink); }
+.dash > .dash-grid { margin-bottom: 18px; }
+
+@media (max-width: 1280px) { .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .dash-grid { grid-template-columns: minmax(0, 1fr); } .dash-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); } .dash-row { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .dash-kpis { grid-template-columns: minmax(0, 1fr); } .dash-periods button { padding: 7px 10px; } }
+@media (prefers-reduced-motion: reduce) { .dash-corner { transition: none; } .dash-corner:hover { transform: none; } }

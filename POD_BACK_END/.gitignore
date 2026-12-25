@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+temp/
+backups/*
+!backups/.gitkeep
+files/*
+!files/.gitkeep
+.DS_Store
+private/

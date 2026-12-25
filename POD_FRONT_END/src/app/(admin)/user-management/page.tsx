@@ -11,6 +11,7 @@ import RowMenu from "@/components/RowMenu";
 import { useToast } from "@/components/ToastProvider";
 import DataTable, { statusColumn } from "@/components/DataTable";
 import { useCurrentUser, useSession } from "@/components/SessionProvider";
+import PageIcon from "@/components/PageIcon";
 
 export default function UserManagementPage() {
   const { menuFor, refresh } = useSession();
@@ -138,6 +139,7 @@ export default function UserManagementPage() {
     <section>
       <header className="page-header">
         <div>
+          <PageIcon />
           <h1>User Management</h1>
           <p className="muted">Manage users, roles and permissions across the system.</p>
         </div>

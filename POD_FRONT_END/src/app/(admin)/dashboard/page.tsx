@@ -8,6 +8,7 @@ import Loader from "@/components/Loader";
 import InsightsPanel from "@/components/InsightsPanel";
 import { api } from "@/lib/api";
 import { rupees, percent, day, words } from "@/lib/format";
+import PageIcon from "@/components/PageIcon";
 
 // Dashboard (doc 02 D1): headline numbers against the period before, sales over time, top designs and products,
 // recent orders and the work waiting. Everything comes from the database; "More charts" below has the full panel.
@@ -139,6 +140,7 @@ export default function DashboardPage() {
     <section className="dash">
       <header className="page-header dash-head">
         <div>
+          <PageIcon />
           <h1>Dashboard</h1>
           <p className="muted">Sales and work in progress for the chosen dates.</p>
         </div>

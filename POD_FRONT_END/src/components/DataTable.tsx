@@ -4,6 +4,7 @@ import type { Column, Filter, SearchKey, Sort } from "@/lib/types";
 import { useEffect, useMemo, useState } from "react";
 import Icon from "@/components/Icon";
 import Loader from "@/components/Loader";
+import Ornament from "@/components/Ornament";
 
 /*
   Data table in two cards: a filter card (dropdowns + search) and a table card with
@@ -29,6 +30,49 @@ interface DataTableProps {
   emptyText?: string;
   rowKey: (row: any) => string | number;
 }
+// Header icon for a column: its own icon, or one guessed from its key and label. First match wins; no match, no icon.
+const COLUMN_ICONS: [RegExp, string][] = [
+  [/^options$/, ""],
+  [/sort/, "list"],
+  [/publish/, "checkCircle"],
+  [/flag|block/, "alert"],
+  [/e-?mail/, "mail"],
+  [/image|photo|picture|artwork|mockup|thumbnail|banner/, "camera"],
+  [/phone|mobile|whatsapp/, "phone"],
+  [/status|^is ?active|^active|enabled$/, "power"],
+  [/date|time|(^|[a-z])at$|created|updated|placed|expires|expected|\b(eta|sent|when|starts?|ends?|added|joined)\b|last ?seen|scheduled|queued/, "calendar"],
+  [/price|amount|total|mrp|cost|revenue|value|refund|gst|tax|discount|sales|paid|payment|fee|spent|^cod/, "tag"],
+  [/coupon|code|sku/, "tag"],
+  [/qty|quantity|stock|count|items|units|size|weight|dimension|length|pack/, "box"],
+  [/ship|courier|carrier|awb|tracking|delivery|fulfil|rto/, "truck"],
+  [/order|cart/, "cart"],
+  [/wishlist/, "heart"],
+  [/role|permission/, "shield"],
+  [/product|design|style|template|garment|variant|colou?r/, "shirt"],
+  [/partner|company|vendor|supplier|store|shop/, "building"],
+  [/menu|route|page|link|navigation|url|slug/, "menu"],
+  [/type|category|collection|group|tag|kind|record|entity|jobs?$/, "list"],
+  [/customer|user|admin|staff|by$|owner|contact/, "user"],
+  [/city|address|pin ?code|location|zone|region|country/, "pin"],
+  [/^name$|^label$/, "tag"],
+  [/message|text|title|description|question|answer|note|reason|details|summary|history|story|intro|body/, "info"],
+  [/action|event/, "edit"],
+  [/views?$|seen|visit/, "eye"],
+  [/(^|\b)(id|no|number|#)$|invoice|return/, "idCard"],
+];
+export function columnIcon(column: Pick<Column, "key" | "label" | "icon">): string {
+  if (column.icon === false) return "";
+  if (column.icon) return column.icon;
+  const text = `${column.key} ${column.label}`.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
+  const words = [column.key.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase(), column.label.toLowerCase(), text];
+  for (const [pattern, icon] of COLUMN_ICONS) if (words.some((w) => pattern.test(w))) return icon;
+  return "";
+}
+const headIcon = (column: Column) => {
+  const name = columnIcon(column);
+  return name ? <span className="th-icon" aria-hidden="true"><Icon name={name} size={13} strokeWidth={1.8} /></span> : null;
+};
+
 export default function DataTable({
   rows,
   columns,
@@ -198,11 +242,12 @@ export default function DataTable({
                     >
                       {sortable ? (
                         <button type="button" className={`sort-btn${active ? " active" : ""}`} onClick={() => toggleSort(column.key)}>
+                          {headIcon(column)}
                           {column.label}
                           <span className="sort-arrow" aria-hidden="true">{active ? (sort.direction === "asc" ? "▲" : "▼") : "↕"}</span>
                         </button>
                       ) : (
-                        column.label
+                        <>{headIcon(column)}{column.label}</>
                       )}
                     </th>
                   );
@@ -214,7 +259,7 @@ export default function DataTable({
                 <tr><td colSpan={columns.length + 1} className="empty loading-cell"><Loader size={40} label={`Loading ${title.toLowerCase()}…`} /></td></tr>
               )}
               {!loading && pageRows.length === 0 && (
-                <tr><td colSpan={columns.length + 1} className="empty">{rows.length ? "No rows match your search or filters." : emptyText}</td></tr>
+                <tr><td colSpan={columns.length + 1} className="empty"><Ornament name="lotus-bud" className="empty-ornament" width={64} height={80} />{rows.length ? "No rows match your search or filters." : emptyText}</td></tr>
               )}
               {!loading &&
                 pageRows.map((row, index) => (

@@ -331,10 +331,15 @@ router.get("/me", authenticateToken(), async (req, res) => {
       attributes: ["name", "email", "phone", "photoKey"],
       raw: true,
     });
-    return res.status(200).json({ status: 200, data: { ...req.user, ...(user || {}) } });
+    // While a Super Admin is switched into this account, say who they really are (for the "Switch back" banner).
+    const original = req.user.orginalUser
+      ? await User(req.sequelize).findOne({ where: { userId: req.user.orginalUser }, attributes: ["userId", "name", "userName"], raw: true })
+      : null;
+    return res.status(200).json({ status: 200, data: { ...req.user, ...(user || {}), ...(original ? { originalName: original.name || original.userName } : {}) } });
   } catch (error) {
     return res.status(200).json({ status: 200, data: req.user });
   }
 });
 
+export { getInitialRoute };
 export default router;

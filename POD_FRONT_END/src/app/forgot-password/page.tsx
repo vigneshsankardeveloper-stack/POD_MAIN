@@ -5,7 +5,7 @@ import Link from "next/link";
 import { api } from "@/lib/api";
 import AuthHero from "@/components/AuthHero";
 import LotusBackdrop from "@/components/LotusBackdrop";
-import LotusMark from "@/components/LotusMark";
+import BrandLogo from "@/components/BrandLogo";
 import PasswordInput from "@/components/PasswordInput";
 import OtpInput, { OTP_LENGTH } from "@/components/OtpInput";
 
@@ -145,10 +145,7 @@ export default function ForgotPasswordPage() {
       <div className="auth-frame">
       <AuthHero />
       <div className="login-card">
-        <div className="brand brand-lg">
-          <LotusMark size={40} />
-          <span>SHUNYA</span>
-        </div>
+        <div className="brand brand-lg"><BrandLogo tone="dark" height={52} /></div>
 
         {step !== "done" && (
           <ol className="stepper" aria-label="Password reset steps">

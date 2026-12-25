@@ -10,6 +10,7 @@ import RecordDrawer from "@/components/RecordDrawer";
 import DataTable, { statusColumn } from "@/components/DataTable";
 import { useSession } from "@/components/SessionProvider";
 import { useToast } from "@/components/ToastProvider";
+import PageIcon from "@/components/PageIcon";
 
 /*
   Page for a backend list endpoint, using the shared data table.
@@ -141,6 +142,7 @@ export default function ListPage({ title, description, tableTitle, filterTitle, 
     <section>
       <header className="page-header">
         <div>
+          <PageIcon />
           <h1>{title}</h1>
           <p className="muted">{description}</p>
         </div>

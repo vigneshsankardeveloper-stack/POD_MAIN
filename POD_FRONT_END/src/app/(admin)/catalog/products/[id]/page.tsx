@@ -13,6 +13,7 @@ import { api } from "@/lib/api";
 import { useSession } from "@/components/SessionProvider";
 import { useToast } from "@/components/ToastProvider";
 import { rupees, toPaise, readable } from "@/lib/format";
+import PageIcon from "@/components/PageIcon";
 
 const COMMON_SIZES = ["XS", "S", "M", "L", "XL", "2XL", "3XL"];
 const SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "2XL", "XXL", "3XL", "XXXL", "4XL", "5XL"];
@@ -202,6 +203,7 @@ export default function StylePage() {
     <section>
       <header className="page-header">
         <div>
+          <PageIcon />
           <h1>{style.name}</h1>
           <p className="muted">{style.productType?.name} · {rupees(style.defaultPrice)} (MRP {rupees(style.defaultMrp)}) · cost {rupees(style.productionCost)}</p>
         </div>

@@ -5,14 +5,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { api } from "@/lib/api";
 import { useSession } from "@/components/SessionProvider";
-import LotusMark from "@/components/LotusMark";
+import BrandLogo from "@/components/BrandLogo";
 import Loader from "@/components/Loader";
 import Icon from "@/components/Icon";
+import MenuIcon from "@/components/MenuIcon";
 import TopBar from "@/components/TopBar";
 import AccountMenu from "@/components/AccountMenu";
 import LotusBackdrop from "@/components/LotusBackdrop";
 import DeepaSmile from "@/components/DeepaSmile";
 import TourButton from "@/components/PageTour";
+import SwitchUserBanner from "@/components/SwitchUserBanner";
 
 const STORAGE_KEY = "pod.sidebarCollapsed";
 
@@ -95,8 +97,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
       >
         <div className="sidebar-top">
           <div className="brand">
-            <LotusMark size={34} />
-            <span className="brand-text">SHUNYA</span>
+            <span className="brand-clip"><BrandLogo tone="cream" height={32} /></span>
           </div>
           {mobile && (
             <button type="button" className="nav-close" onClick={() => setMobileOpen(false)} aria-label="Close menu">
@@ -128,7 +129,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
                 title={rail ? item.menuName : undefined}
                 aria-current={item.menuId === currentMenu?.menuId ? "page" : undefined}
               >
-                <Icon name={item.icon} size={sub ? 16 : 18} strokeWidth={1.6} />
+                <MenuIcon route={item.route} icon={item.icon} size={sub ? 24 : 28} />
                 <span className="nav-text">{item.menuName}</span>
               </Link>
             );
@@ -144,7 +145,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
                   aria-expanded={open}
                   title={rail ? menu.menuName : undefined}
                 >
-                  <Icon name={menu.icon} size={18} strokeWidth={1.6} />
+                  <MenuIcon route={menu.route} icon={menu.icon} size={28} />
                   <span className="nav-text">{menu.menuName}</span>
                   <span className="nav-caret"><Icon name="chevronDown" size={14} strokeWidth={2} /></span>
                 </button>
@@ -163,6 +164,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
 
       <LotusBackdrop count={16} />
       <div className="main-area">
+        <SwitchUserBanner user={user} />
         <TopBar title={currentMenu?.menuName || "Admin"} user={user} onLogout={logout} onMenu={mobile ? () => setMobileOpen(true) : undefined} />
         <main className="content">{children}</main>
       </div>

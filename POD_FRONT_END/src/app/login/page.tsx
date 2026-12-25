@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import PasswordInput from "@/components/PasswordInput";
 import OtpInput, { OTP_LENGTH } from "@/components/OtpInput";
-import LotusMark from "@/components/LotusMark";
+import BrandLogo from "@/components/BrandLogo";
 import AuthHero from "@/components/AuthHero";
 import LotusBackdrop from "@/components/LotusBackdrop";
 import Link from "next/link";
@@ -80,10 +80,7 @@ export default function LoginPage() {
       <div className="auth-frame">
       <AuthHero />
       <div className="login-card">
-        <div className="brand brand-lg">
-          <LotusMark size={40} />
-          <span>SHUNYA</span>
-        </div>
+        <div className="brand brand-lg"><BrandLogo tone="dark" height={52} /></div>
 
         {/* Two steps: password, then the emailed code */}
         <ol className="auth-steps" aria-label="Login steps">

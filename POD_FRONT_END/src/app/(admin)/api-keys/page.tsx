@@ -9,6 +9,7 @@ import Loader from "@/components/Loader";
 import FormField from "@/components/FormField";
 import { useSession } from "@/components/SessionProvider";
 import { useToast } from "@/components/ToastProvider";
+import PageIcon from "@/components/PageIcon";
 
 // Admin Config > API Keys: groups (AWS, Shiprocket ...) of variables, NAME = value. A variable saved here takes over
 // from the same name in the server's .env file; delete it to go back to .env. Secret values are never shown again.
@@ -147,6 +148,7 @@ export default function ApiKeysPage() {
     <section>
       <header className="page-header">
         <div>
+          <PageIcon />
           <h1>API Keys</h1>
           <p className="muted">Groups of keys for outside services. A variable saved here takes over from the same name in the server&apos;s .env file.</p>
         </div>

@@ -13,6 +13,7 @@ import OrderShipping from "@/components/OrderShipping";
 import { useShipmentDrawer } from "@/components/useShipmentDrawer";
 import { rupees, when, words, StatusChip, readable } from "@/lib/format";
 import { ShippingChip } from "@/lib/shipping";
+import PageIcon from "@/components/PageIcon";
 
 // One order (doc 02 D6, doc 05): units (one row per unit), payment, its shipment (one shipping company), release to
 // production, invoices, cancellation, returns, refunds and staff notes. The server enforces every rule and state change.
@@ -91,6 +92,7 @@ export default function OrderPage() {
     <section>
       <header className="page-header">
         <div>
+          <PageIcon />
           <h1>Order {order.number}</h1>
           <p className="muted">
             Placed {when(order.placedAt || order.createdAt)} · <StatusChip value={order.derivedStatus} /> · {words(order.paymentMethod)} <StatusChip value={order.paymentStatus} />

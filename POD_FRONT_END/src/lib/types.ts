@@ -69,6 +69,7 @@ export interface Column {
   sortable?: boolean;
   align?: "right";
   className?: string;
+  icon?: string | false; // header icon; left out, one is picked from the key/label (see columnIcon), false for none
 }
 export interface Filter {
   key: string;

@@ -7,6 +7,7 @@ import DataTable from "@/components/DataTable";
 import FormField from "@/components/FormField";
 import Icon from "@/components/Icon";
 import Tabs, { type Tab } from "@/components/Tabs";
+import PageIcon from "@/components/PageIcon";
 
 /*
   Read-only page with tabs over one table: the audit log and the cart / wishlist tracking pages.
@@ -92,6 +93,7 @@ export default function ActivityPage({ title, description, tabs, view, intro, su
     <section>
       <header className="page-header">
         <div>
+          <PageIcon />
           <h1>{title}</h1>
           <p className="muted">{description}</p>
         </div>

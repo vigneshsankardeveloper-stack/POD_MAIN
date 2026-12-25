@@ -34,10 +34,12 @@ interface SeedMenu {
   access?: Record<string, string>; // role code -> R / RW / RWD
   parentRoute?: string;
   ownerOnly?: boolean; // not for ADMIN
+  superOnly?: boolean; // only SUPER_ADMIN (e.g. Switch User)
   children?: SeedMenu[];
 }
 const MENUS: SeedMenu[] = [
   { menuName: "Dashboard", route: "/dashboard", icon: "chart", sortOrder: 1, access: { OPS: R, SUPPORT: R, CONTENT: R, FINANCE: R } },
+  { menuName: "Store Preview", route: "/store-preview", icon: "store", sortOrder: 2, access: { OPS: R, SUPPORT: R, CONTENT: R, FINANCE: R, FULFILMENT: R } },
   { menuName: "Catalog", route: "/catalog", icon: "shirt", sortOrder: 3, children: [
     { menuName: "Designs", route: "/catalog/designs", icon: "tag", sortOrder: 1, access: { CONTENT: RW } },
     { menuName: "Base Products", route: "/catalog/products", icon: "box", sortOrder: 2, access: { OPS: RW } },
@@ -81,6 +83,7 @@ const MENUS: SeedMenu[] = [
   ] },
   { menuName: "Settings", route: "/settings", icon: "lock", sortOrder: 4, parentRoute: "/admin-config", access: {} },
   { menuName: "API Keys", route: "/api-keys", icon: "lockCheck", sortOrder: 5, parentRoute: "/admin-config", access: {} },
+  { menuName: "Switch User", route: "/switch-user", icon: "userGroup", sortOrder: 6, parentRoute: "/admin-config", superOnly: true },
   { menuName: "Audit Log", route: "/audit-log", icon: "list", sortOrder: 80, ownerOnly: true, children: [
     { menuName: "Admin Activity", route: "/audit-log/admin", icon: "shieldCheck", sortOrder: 1, ownerOnly: true },
     { menuName: "Store Activity", route: "/audit-log/store", icon: "eye", sortOrder: 2, ownerOnly: true },
@@ -132,11 +135,11 @@ const run = async () => {
     if (!roles[roleCode]) return;
     await MenuRoleAssociation(sequelize).findOrCreate({ where: { menuId, roleId: roles[roleCode].roleId, isRemoved: false }, defaults: { ...flags(code), isActive: true } });
   };
-  const upsertMenu = async ({ children, access, parentRoute, ownerOnly, ...menu }: SeedMenu, parentMenuId: number | null = null): Promise<any> => {
+  const upsertMenu = async ({ children, access, parentRoute, ownerOnly, superOnly, ...menu }: SeedMenu, parentMenuId: number | null = null): Promise<any> => {
     if (parentRoute) parentMenuId = (await Menu(sequelize).findOne({ where: { route: parentRoute, isRemoved: false } }))?.menuId || null;
     const [row] = await Menu(sequelize).findOrCreate({ where: { route: menu.route, isRemoved: false }, defaults: { ...menu, parentMenuId: parentMenuId || null } });
     await grant(row.menuId, "SUPER_ADMIN", RWD);
-    const owners = ownerOnly || parentRoute === "/admin-config" ? ["STORE_OWNER"] : FULL_ROLES;
+    const owners = superOnly ? [] : ownerOnly || parentRoute === "/admin-config" ? ["STORE_OWNER"] : FULL_ROLES;
     for (const code of owners) await grant(row.menuId, code, RWD);
     for (const [code, level] of Object.entries(access || {})) await grant(row.menuId, code, level);
     if (children) {

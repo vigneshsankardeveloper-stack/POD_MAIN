@@ -53,8 +53,9 @@ const makeConfetti = () =>
   }));
 const CELEBRATE_MS = 2800;
 // Her chill song, played in YouTube's own player (embedded, looping). It loads after her first hover.
-const SONG_ID = "r3oAMDsC-8Y";
-const SONG_URL = `https://www.youtube-nocookie.com/embed/${SONG_ID}?autoplay=1&loop=1&playlist=${SONG_ID}&rel=0&enablejsapi=1`;
+const SONG_ID = "OGO1XPi8CJg";
+// youtube.com, not youtube-nocookie.com: the nocookie player shows "This video is unavailable" for this track when autoplay + loop are on.
+const SONG_URL = `https://www.youtube.com/embed/${SONG_ID}?autoplay=1&loop=1&playlist=${SONG_ID}&rel=0&enablejsapi=1`;
 // The chill quote, told as a little poem.
 const POEM = [
   "You're not a queen with a kingdom to bear,",
@@ -235,7 +236,7 @@ export default function DeepaSmile({ user }: { user: SessionUser | null }) {
         </blockquote>
         {/* Her song: appears (and starts) with her first hover; YouTube's controls pause it. */}
         {hovered && (
-          <iframe ref={player} className="deepa-song" src={SONG_URL} onLoad={listenToSong} title="Epadi vathayooo" allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
+          <iframe ref={player} className="deepa-song" src={SONG_URL} onLoad={listenToSong} title="Punchiri" allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
         )}
         {hovered && (
           <div className="deepa-smile-ask">

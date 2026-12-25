@@ -4,6 +4,7 @@ import express from "express";
 import User from "../models/user";
 import Role from "../models/roles";
 import { hashPassword } from "../utils/hashings";
+import { cookieOptions, signToken } from "../utils/loginFunctions";
 import { authenticateToken, requireMenu, isSuperAdmin } from "../middlewares/verification";
 import { DEPARTMENTS } from "./static-data";
 import { handle, plain, writeAudit } from "../services/platform";
@@ -169,6 +170,14 @@ router.put("/:id", authenticateToken(), requireMenu(ROUTE, "write"), async (req,
     if (!user) return res.status(404).json({ status: 404, message: "User not found" });
 
     const errors = validateUser(req.body, false);
+    // A Super Admin can also change anyone's username (their own too) and set a new password.
+    const superAdmin = isSuperAdmin(req);
+    const newUserName = superAdmin && req.body.userName !== undefined ? trimmed(req.body.userName) : undefined;
+    const newPassword = superAdmin && req.body.password ? String(req.body.password) : "";
+    if (newUserName !== undefined && newUserName !== user.userName && !USERNAME_PATTERN.test(newUserName || "")) {
+      errors.userName = "3-100 characters: letters, numbers, dot, dash or underscore";
+    }
+    if (newPassword && newPassword.length < 10) errors.password = "Password must be at least 10 characters";
     if (Object.keys(errors).length) return badRequest(res, errors);
 
     const values = {
@@ -181,6 +190,7 @@ router.put("/:id", authenticateToken(), requireMenu(ROUTE, "write"), async (req,
       photoKey: "photoKey" in req.body ? req.body.photoKey || null : user.photoKey,
       roleId: Number(req.body.roleId),
       isActive: req.body.isActive === undefined ? user.isActive : Boolean(req.body.isActive),
+      ...(newUserName !== undefined && newUserName !== user.userName ? { userName: newUserName } : {}),
     };
     if (user.userId === req.user.userId && (!values.isActive || values.roleId !== user.roleId)) {
       return res.status(400).json({ status: 400, message: "You cannot deactivate yourself or change your own role" });
@@ -190,8 +200,12 @@ router.put("/:id", authenticateToken(), requireMenu(ROUTE, "write"), async (req,
     if (Object.keys(conflicts).length) return res.status(409).json({ status: 409, message: Object.values(conflicts)[0], errors: conflicts });
 
     const before = plain(user);
-    await user.update(values);
-    await writeAudit(req, "update", "User", user.userId, before, plain(user));
+    await user.update({ ...values, ...(newPassword ? { password: await hashPassword(newPassword) } : {}) });
+    await writeAudit(req, newPassword ? "update_with_password" : "update", "User", user.userId, before, plain(user));
+    // Your own new username: put it in your session too, so the top bar and audit entries show it right away.
+    if (user.userId === req.user.userId && values.userName) {
+      res.cookie(String(process.env.COOKIE), signToken({ ...req.user, userName: values.userName }), cookieOptions());
+    }
     return res.status(200).json({ status: 200, message: "User updated" });
   } catch (error) {
     return res.status(400).json({ status: 400, message: error.message });

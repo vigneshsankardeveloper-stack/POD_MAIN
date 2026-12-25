@@ -6,6 +6,8 @@ import Link from "next/link";
 import { api } from "@/lib/api";
 import Icon from "@/components/Icon";
 import AccountMenu from "@/components/AccountMenu";
+import ThemeToggle from "@/components/ThemeToggle";
+import SwitchUserButton from "@/components/SwitchUserButton";
 
 // Closes a dropdown on outside click or Escape.
 function useDismiss(ref: RefObject<HTMLElement | null>, open: boolean, setOpen: (open: boolean) => void) {
@@ -129,6 +131,8 @@ export default function TopBar({ title, user, onLogout, onMenu }: { title: strin
         <strong aria-current="page">{title}</strong>
       </nav>
       <div className="topbar-actions">
+        <SwitchUserButton user={user} />
+        <ThemeToggle />
         <NotificationBell />
         <span className="topbar-divider" aria-hidden="true" />
         <AccountMenu user={user} onLogout={onLogout} variant="topbar" />

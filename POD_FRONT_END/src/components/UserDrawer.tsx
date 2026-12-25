@@ -8,9 +8,11 @@ import { useToast } from "@/components/ToastProvider";
 import FormField, { describedBy } from "@/components/FormField";
 import PasswordInput from "@/components/PasswordInput";
 import UserPhotoField from "@/components/UserPhotoField";
+import { useSession } from "@/components/SessionProvider";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = /^[6-9]\d{9}$/;
+const USERNAME_PATTERN = /^[A-Za-z0-9._-]{3,100}$/;
 const MIN_PASSWORD_LENGTH = 10;
 
 // Same rules as the backend (POD_BACK_END/routes/users.ts), checked before sending.
@@ -36,7 +38,8 @@ interface UserDrawerProps {
   onError?: (message: string) => void;
 }
 
-const validate = (values: Values, isNew: boolean) => {
+// canEditAccount: a Super Admin editing a user may change the username and set a new password (optional).
+const validate = (values: Values, isNew: boolean, canEditAccount = false) => {
   const errors: Partial<Record<keyof Values, string>> = {};
   if (!values.name.trim()) errors.name = "Full name is required";
   else if (values.name.trim().length > 150) errors.name = "At most 150 characters";
@@ -50,6 +53,12 @@ const validate = (values: Values, isNew: boolean) => {
     else if (values.password.length < MIN_PASSWORD_LENGTH) errors.password = `At least ${MIN_PASSWORD_LENGTH} characters`;
     if (!values.confirmPassword) errors.confirmPassword = "Confirm the password";
     else if (values.confirmPassword !== values.password) errors.confirmPassword = "Passwords do not match";
+  } else if (canEditAccount) {
+    if (!USERNAME_PATTERN.test(values.userName.trim())) errors.userName = "3-100 characters: letters, numbers, dot, dash or underscore";
+    if (values.password || values.confirmPassword) {
+      if (values.password.length < MIN_PASSWORD_LENGTH) errors.password = `At least ${MIN_PASSWORD_LENGTH} characters`;
+      if (values.confirmPassword !== values.password) errors.confirmPassword = "Passwords do not match";
+    }
   }
   return errors;
 };
@@ -64,6 +73,8 @@ const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), select:not([di
 */
 export default function UserDrawer({ user, roles, isSelf, onClose, onSaved, onError }: UserDrawerProps) {
   const isNew = !user;
+  const { user: me } = useSession();
+  const canEditAccount = !isNew && me?.roleCode === "SUPER_ADMIN"; // username + new password
   const drawerRef = useRef<HTMLElement>(null);
   const initial = useMemo<Values>(
     () => ({
@@ -89,7 +100,7 @@ export default function UserDrawer({ user, roles, isSelf, onClose, onSaved, onEr
   const [closing, setClosing] = useState(false);
   const [uploading, setUploading] = useState(false);
 
-  const errors = validate(values, isNew);
+  const errors = validate(values, isNew, canEditAccount);
   const errorFor = (field: keyof Values): string => serverErrors[field] || ((submitted || touched[field]) && errors[field]) || "";
   const dirty = (Object.keys(initial) as (keyof Values)[]).some((key) => initial[key] !== values[key]);
 
@@ -182,11 +193,17 @@ export default function UserDrawer({ user, roles, isSelf, onClose, onSaved, onEr
       isActive: values.isActive,
     };
     if (isNew) body.password = values.password;
+    if (canEditAccount) {
+      body.userName = values.userName.trim();
+      if (values.password) body.password = values.password;
+    }
 
     setSaving(true);
     try {
       const result = await api(user ? `/users/${user.userId}` : "/users", { method: isNew ? "POST" : "PUT", body });
-      const message = isNew ? `${body.name} can log in with the username "${result.data?.userName}".` : `${body.name}'s details were saved.`;
+      const message = isNew
+        ? `${body.name} can log in with the username "${result.data?.userName}".`
+        : `${body.name}'s details were saved${body.password ? " and the new password is set" : ""}.`;
       finish(() => onSaved(message));
     } catch (err) {
       setServerErrors(err.errors && !Array.isArray(err.errors) ? err.errors : {});
@@ -197,7 +214,7 @@ export default function UserDrawer({ user, roles, isSelf, onClose, onSaved, onEr
   };
 
   const hints: Partial<Record<TextField, string>> = {
-    userName: "Cannot be changed",
+    userName: canEditAccount ? "Used to log in. Letters, numbers, dot, dash or underscore" : "Cannot be changed",
     roleId: isSelf ? "You cannot change your own role" : undefined,
   };
   const field = (name: TextField) => ({ error: errorFor(name), hint: hints[name] });
@@ -293,13 +310,24 @@ export default function UserDrawer({ user, roles, isSelf, onClose, onSaved, onEr
                   </>
                 ) : (
                   <>
-                    <FormField id="user-userName" label="Username" icon="at" {...field("userName")} className="span-2">
-                      <input {...control("userName", hints.userName)} disabled />
+                    <FormField id="user-userName" label="Username" required={canEditAccount} icon="at" {...field("userName")} className="span-2">
+                      <input {...control("userName", hints.userName)} disabled={!canEditAccount} autoComplete="off" maxLength={100} />
                     </FormField>
-                    <p className="form-note span-2">
-                      <Icon name="info" size={16} />
-                      <span>To change the password, the user can choose <strong>Forgot password?</strong> on the login page.</span>
-                    </p>
+                    {canEditAccount ? (
+                      <>
+                        <FormField id="user-password" label="New Password" icon="lock" {...field("password")} hint="Leave empty to keep the current password">
+                          <PasswordInput {...control("password")} placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`} autoComplete="new-password" />
+                        </FormField>
+                        <FormField id="user-confirmPassword" label="Confirm New Password" icon="lock" error={errorFor("confirmPassword")}>
+                          <PasswordInput {...control("confirmPassword")} placeholder="Type it again" autoComplete="new-password" />
+                        </FormField>
+                      </>
+                    ) : (
+                      <p className="form-note span-2">
+                        <Icon name="info" size={16} />
+                        <span>To change the password, the user can choose <strong>Forgot password?</strong> on the login page.</span>
+                      </p>
+                    )}
                   </>
                 )}
               </div>

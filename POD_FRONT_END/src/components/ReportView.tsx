@@ -7,6 +7,7 @@ import FormField from "@/components/FormField";
 import DataTable from "@/components/DataTable";
 import { api } from "@/lib/api";
 import { useToast } from "@/components/ToastProvider";
+import PageIcon from "@/components/PageIcon";
 
 // One report (doc 02 D12): pick dates, see it here, download it as CSV.
 // With `report` the page shows that report; without it, a picker lists the reports on More Reports.
@@ -43,6 +44,7 @@ export default function ReportView({ report, title, description }: { report?: st
     <section>
       <header className="page-header">
         <div>
+          <PageIcon />
           <h1>{title}</h1>
           <p className="muted">{description}</p>
         </div>

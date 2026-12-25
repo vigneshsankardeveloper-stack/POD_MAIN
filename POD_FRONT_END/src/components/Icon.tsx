@@ -1,6 +1,14 @@
 // Line icons (24px grid, drawn with the current text colour).
 const PATHS: Record<string, string> = {
+  sun: "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
+  moon: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
   home: "M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z",
+  store: "M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6",
+  monitor: "M3 4h18v12H3zM8 20h8M12 16v4",
+  tablet: "M6 3h12v18H6zM11 18h2",
+  mobile: "M8 3h8v18H8zM11 18h2",
+  refresh: "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7",
+  external: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6",
   users: "M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21a8 8 0 0 1 16 0",
   userGroup: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.2M22 21a7 7 0 0 0-4.5-6.5",
   user: "M20 21a8 8 0 0 0-16 0M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",

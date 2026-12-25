@@ -1,44 +1,31 @@
 import LotusMark from "@/components/LotusMark";
 import Icon from "@/components/Icon";
-
-const FEATURES = [
-  { icon: "box", label: "Inventory" },
-  { icon: "cart", label: "Orders" },
-  { icon: "shirt", label: "Products" },
-  { icon: "truck", label: "Shipping" },
-];
+import Ornament from "@/components/Ornament";
 
 const POINTS = [
-  "Track stock levels across every product",
+  "Track stock across every product",
   "Follow each order from print to delivery",
   "Control who can view, edit or delete",
 ];
 
-// Visual panel beside the login and password reset forms: brand word, floating lotus, soft gradient.
+// Brand panel beside the login and password reset forms: lotus + wordmark centred, three value points at the foot.
 export default function AuthHero() {
   return (
     <aside className="login-hero" aria-hidden="true">
-      <span className="hero-blob blob-rose" />
-      <span className="hero-blob blob-blush" />
-      <span className="hero-blob blob-sage" />
-      <div className="hero-word">
+      <span className="hero-glow" />
+      <Ornament name="vine-hanging" className="hero-vine" />
+      <Ornament name="blossom-branch" className="hero-blossom" />
+      <div className="hero-brand">
         <LotusMark size={260} className="hero-lotus" />
         <strong>SHUNYA</strong>
-        <em>PRINT ON DEMAND</em>
-          <ul className="hero-icons">
-            {FEATURES.map((f) => (
-              <li key={f.icon}><span><Icon name={f.icon} size={17} strokeWidth={1.7} /></span>{f.label}</li>
-            ))}
-          </ul>
-        <ul className="hero-points">
-          {POINTS.map((point) => (
-            <li key={point}><Icon name="checkCircle" size={15} strokeWidth={1.8} />{point}</li>
-          ))}
-        </ul>
+        <em>Print on demand</em>
+        <img className="hero-border" src="/decor/border-lotus-trio.png" width={1340} height={148} alt="" draggable={false} />
       </div>
-      <div className="hero-caption">
-        <p>Manage the orders and inventory smoothly.</p>
-      </div>
+      <ul className="hero-points">
+        {POINTS.map((point) => (
+          <li key={point}><Icon name="checkCircle" size={15} strokeWidth={1.8} />{point}</li>
+        ))}
+      </ul>
     </aside>
   );
 }

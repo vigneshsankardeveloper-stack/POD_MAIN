@@ -9,6 +9,7 @@ import Loader from "@/components/Loader";
 import FormField, { describedBy } from "@/components/FormField";
 import { useSession } from "@/components/SessionProvider";
 import { useToast } from "@/components/ToastProvider";
+import PageIcon from "@/components/PageIcon";
 
 // Content > Announcements > Send: write the email and WhatsApp message for one announcement, preview both as a
 // customer would get them, send to every customer with an email / phone, and read each send's per-customer log.
@@ -180,6 +181,7 @@ export default function AnnouncementSendPage() {
     <section>
       <header className="page-header">
         <div>
+          <PageIcon />
           <h1>Send announcement</h1>
           <p className="muted">
             “{announcement.text}”{announcement.couponCode && <> · Coupon <span className="mono">{announcement.couponCode}</span></>}

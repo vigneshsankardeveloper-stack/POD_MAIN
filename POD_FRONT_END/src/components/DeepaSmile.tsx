@@ -52,10 +52,27 @@ const makeConfetti = () =>
     colour: CONFETTI_COLOURS[i % CONFETTI_COLOURS.length],
   }));
 const CELEBRATE_MS = 2800;
-// Her chill song, played in YouTube's own player (embedded, looping). It loads after her first hover.
-const SONG_ID = "OGO1XPi8CJg";
-// youtube.com, not youtube-nocookie.com: the nocookie player shows "This video is unavailable" for this track when autoplay + loop are on.
-const SONG_URL = `https://www.youtube.com/embed/${SONG_ID}?autoplay=1&loop=1&playlist=${SONG_ID}&rel=0&enablejsapi=1`;
+// Her chill song: a local video the backend serves from POD_BACK_END/fun.
+// It shows and plays as soon as the sticker opens, starts 8 seconds in, and loops back to 8 seconds.
+const SONG_FILE = "Punchiri - Eechuu  Suhas  Chris Wayne  Steel  Loopd  Official Music Video - Divo Music (1080p, h264).mp4";
+const SONG_URL = `/api/fun/${encodeURIComponent(SONG_FILE)}`;
+const SONG_START = 8;
+const fromStart = (v: HTMLVideoElement) => { v.currentTime = SONG_START; };
+// Play with sound if the browser allows it. Browsers block sound until the user has clicked or typed on the page
+// (a fresh page load has not), so then it plays muted and the sound comes on at her first click or key press.
+const playSong = (v: HTMLVideoElement) => {
+  fromStart(v);
+  v.muted = false;
+  v.play().catch(() => {
+    v.muted = true;
+    v.play().catch(() => {});
+    const unmute = () => {
+      v.muted = false;
+      ["pointerdown", "keydown", "touchstart"].forEach((t) => window.removeEventListener(t, unmute, true));
+    };
+    ["pointerdown", "keydown", "touchstart"].forEach((t) => window.addEventListener(t, unmute, true));
+  });
+};
 // The chill quote, told as a little poem.
 const POEM = [
   "You're not a queen with a kingdom to bear,",
@@ -145,7 +162,6 @@ export default function DeepaSmile({ user }: { user: SessionUser | null }) {
   const [hovered, setHovered] = useState(false); // the question appears only after her first hover
   const [songPlaying, setSongPlaying] = useState(false);
   const [shower] = useState(makeShower);
-  const player = useRef<HTMLIFrameElement>(null);
   const [confetti, setConfetti] = useState<ReturnType<typeof makeConfetti> | null>(null);
   const lastSound = useRef(0);
 
@@ -156,24 +172,9 @@ export default function DeepaSmile({ user }: { user: SessionUser | null }) {
     setOpen(Boolean(user) && (preview || isDeepa(user)));
   }, [user]);
 
-  // YouTube tells the page when the song plays or pauses (state 1 = playing), once we ask it to.
-  useEffect(() => {
-    const onMessage = (e: MessageEvent) => {
-      if (!/youtube(-nocookie)?\.com$/.test(new URL(e.origin).hostname)) return;
-      try {
-        const data = typeof e.data === "string" ? JSON.parse(e.data) : e.data;
-        const state = data?.event === "onStateChange" ? data.info : data?.event === "infoDelivery" ? data.info?.playerState : undefined;
-        if (typeof state === "number") setSongPlaying(state === 1);
-      } catch { /* not a player message */ }
-    };
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
-  }, []);
   useEffect(() => { if (!open) setSongPlaying(false); }, [open]);
 
   if (!open) return null;
-
-  const listenToSong = () => player.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: "deepa-song", channel: "widget" }), "*");
 
   // Blush on hover, focus or tap; the chime plays at most once a second so a wobbly mouse doesn't spam it.
   const blush = () => {
@@ -234,10 +235,11 @@ export default function DeepaSmile({ user }: { user: SessionUser | null }) {
         <blockquote className="deepa-smile-quote">
           {POEM.map((line) => <span key={line}>{line}</span>)}
         </blockquote>
-        {/* Her song: appears (and starts) with her first hover; YouTube's controls pause it. */}
-        {hovered && (
-          <iframe ref={player} className="deepa-song" src={SONG_URL} onLoad={listenToSong} title="Punchiri" allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
-        )}
+        {/* Her song: shows and plays as soon as the sticker opens; the video's own controls pause it. */}
+        <video className="deepa-song" src={SONG_URL} title="Punchiri" controls playsInline preload="auto"
+          onLoadedMetadata={(e) => playSong(e.currentTarget)}
+          onEnded={(e) => { fromStart(e.currentTarget); e.currentTarget.play().catch(() => {}); }}
+          onPlay={() => setSongPlaying(true)} onPause={() => setSongPlaying(false)} />
         {hovered && (
           <div className="deepa-smile-ask">
             <label htmlFor="deepa-book">Tell me the name of the book you wrote to stop this, Deepa</label>

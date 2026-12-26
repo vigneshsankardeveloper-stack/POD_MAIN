@@ -45,6 +45,8 @@ app.use(
 );
 app.use(cookieParser());
 app.use("/files", express.static(path.join(ROOT, "files")));
+// Fun media for the admin panel (e.g. the DeepaSmile song).
+app.use("/fun", express.static(path.join(ROOT, "fun")));
 app.use(
   cors({
     origin: (process.env.ALLOW_ORGIN || "").split(",").map((origin) => origin.trim()),

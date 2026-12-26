@@ -12,6 +12,7 @@ import { sendProductImage } from "../utils/productImages";
 import { templateInputs, renderCached } from "../services/mockupRender";
 import { sendMedia, mediaUrl } from "../utils/mediaFiles";
 import { ROOT } from "../utils/paths";
+import { runningNow } from "./store-content";
 
 const router = express.Router();
 const PRIVATE_DIR = path.join(ROOT, "private", "designs");
@@ -23,7 +24,9 @@ const publishedDesign = (m: PodModels) => ({
   required: true,
   where: { ...live, status: "published" } as Record<string | symbol, any>,
   attributes: ["designId", "slug", "title", "story", "originalDesignAssetId", "seoTitle", "seoDescription"],
+  include: [{ model: m.Tag, as: "tags", where: live, required: false, attributes: ["slug", "name"], through: { attributes: [] } }],
 });
+const tagsOf = (design: any) => (design.tags || []).map((t: any) => ({ slug: t.slug, name: t.name }));
 const artworkUrl = (design: any) => (design.originalDesignAssetId ? `/api/store/designs/${design.designId}/artwork?v=${design.originalDesignAssetId}` : null);
 
 // Only the sub types (styles) the listing is sold in; null/empty = all.
@@ -34,7 +37,7 @@ const offeredStyles = (listing: any, styles: any) => {
 
 // Blank photo + print box of the listing's default style (default colour's photo first), for the design-on-product preview.
 const parseBox = (b: any) => (typeof b === "string" ? JSON.parse(b) : b) || null;
-const mockupOf = (listing: any, styles: any) => {
+export const mockupOf = (listing: any, styles: any) => {
   const style = styles.find((s: any) => s.productStyleId === listing.defaultProductStyleId) || styles[0];
   if (!style) return { baseImage: null, printBox: null };
   const colour = (style.colours || []).find((c: any) => c.styleColourId === listing.defaultStyleColourId && c.imageKey) || (style.colours || []).find((c: any) => c.imageKey);
@@ -56,9 +59,9 @@ const templatesFor = async (m: PodModels, productStyleIds: number[]) => {
   return map;
 };
 // Realistic render URL for a listing in a style × colour, or null without a template.
-const mockupUrl = (listing: any, templates: any, styleId: number, colourId: number) => {
+const mockupUrl = (listing: any, templates: any, styleId: number, colourId: number, photoKey?: string | null) => {
   const t = templates.get(`${styleId}:${colourId}`);
-  return t && listing.design.originalDesignAssetId ? `/api/store/products/${listing.listingId}/mockup?style=${styleId}&colour=${colourId}&v=${t.mockupTemplateId}-${listing.design.originalDesignAssetId}` : null;
+  return t && listing.design.originalDesignAssetId ? `/api/store/products/${listing.listingId}/mockup?style=${styleId}&colour=${colourId}&v=${t.mockupTemplateId}-${listing.design.originalDesignAssetId}-${encodeURIComponent(String(photoKey || "").split("/").pop()!.slice(0, 8))}` : null;
 };
 
 // Lowest price across the listing's styles (with its own override where set).
@@ -78,7 +81,13 @@ router.get("/products", handle(async (req) => {
   const typeWhere: Record<string | symbol, any> = { ...live };
   if (req.query.category) typeWhere.category = String(req.query.category);
   const designInclude = publishedDesign(m);
-  if (req.query.q) designInclude.where.title = { [Op.like]: `%${String(req.query.q).slice(0, 60)}%` };
+  if (req.query.q) {
+    // Words in the title, or a tag
+    const like = { [Op.like]: `%${String(req.query.q).slice(0, 60)}%` };
+    const tags = await m.Tag.findAll({ where: { ...live, name: like }, attributes: ["tagId"], raw: true });
+    const tagged = await m.DesignTag.findAll({ where: { ...live, tagId: tags.map((t: any) => t.tagId) }, attributes: ["designId"], raw: true });
+    designInclude.where[Op.or] = [{ title: like }, { designId: tagged.map((t: any) => t.designId) }];
+  }
 
   const ids = req.query.ids === undefined ? null : String(req.query.ids).split(",").map(Number).filter((id) => Number.isInteger(id) && id > 0).slice(0, 200);
 
@@ -92,11 +101,13 @@ router.get("/products", handle(async (req) => {
           model: m.ProductStyle, as: "styles", where: live, required: false, attributes: ["productStyleId", "defaultPrice", "defaultMrp", "imageKey"],
           include: [
             { model: m.PrintArea, as: "printAreas", where: live, required: false, attributes: ["view", "defaultBox"] },
-            { model: m.StyleColour, as: "colours", where: live, required: false, attributes: ["styleColourId", "imageKey"] },
+            { model: m.StyleColour, as: "colours", where: live, required: false, attributes: ["styleColourId", "name", "hex", "imageKey"] },
+            { model: m.Sku, as: "skus", where: live, required: false, attributes: ["styleColourId", "size", "stockStatus"] },
           ],
         }],
       },
       { model: m.ListingPrice, as: "prices" },
+      { model: m.ListingColour, as: "colours", attributes: ["styleColourId"] },
     ],
     order: [["popularityScore", "DESC"], ["listingId", "DESC"]],
     limit: 200,
@@ -108,13 +119,23 @@ router.get("/products", handle(async (req) => {
       const offered = offeredStyles(l, l.productType.styles || []);
       const style = offered.find((st: any) => st.productStyleId === l.defaultProductStyleId) || offered[0];
       const colourId = l.defaultStyleColourId || (style?.colours || [])[0]?.styleColourId;
+      // What can be bought now, for the shop's colour and size filters
+      const allowed = new Set((l.colours || []).map((c: any) => c.styleColourId));
+      const buyable = offered.flatMap((st: any) => (st.skus || []).filter((s: any) => s.stockStatus !== "out" && (!allowed.size || allowed.has(s.styleColourId))));
+      const colourIds = new Set(buyable.map((s: any) => s.styleColourId));
+      const colours = [...new Map(offered.flatMap((st: any) => st.colours || []).filter((c: any) => colourIds.has(c.styleColourId)).map((c: any) => [c.name, { name: c.name, hex: c.hex }])).values()];
       return {
         listingId: l.listingId,
         title: l.design.title,
+        design: l.design.slug,
+        tags: tagsOf(l.design),
+        colours,
+        sizes: [...new Set(buyable.map((s: any) => s.size))],
+        inStock: buyable.length > 0,
         productType: { name: l.productType.name, slug: l.productType.slug, category: l.productType.category },
         image: artworkUrl(l.design),
         ...mockupOf(l, offered),
-        mockupImage: style ? mockupUrl(l, templates, style.productStyleId, colourId) : null,
+        mockupImage: style ? mockupUrl(l, templates, style.productStyleId, colourId, style.colours?.find((c: any) => c.styleColourId === colourId)?.imageKey || style.imageKey) : null,
         ...fromPrice(l, offered),
       };
     }),
@@ -156,7 +177,7 @@ router.get("/products/:id", handle(async (req) => {
       const colours = (style.colours || [])
         .filter((c: any) => allowedColours.size === 0 || allowedColours.has(c.styleColourId))
         .sort((a: any, b: any) => (a.sort || 0) - (b.sort || 0))
-        .map((c: any) => ({ styleColourId: c.styleColourId, name: c.name, hex: c.hex, image: c.imageKey ? `/api/store/styles/${style.productStyleId}/image?colour=${c.styleColourId}&v=${encodeURIComponent(c.imageKey.split("/").pop().slice(0, 12))}` : styleImage, mockup: mockupUrl(listing, templates, style.productStyleId, c.styleColourId) }));
+        .map((c: any) => ({ styleColourId: c.styleColourId, name: c.name, hex: c.hex, image: c.imageKey ? `/api/store/styles/${style.productStyleId}/image?colour=${c.styleColourId}&v=${encodeURIComponent(c.imageKey.split("/").pop().slice(0, 12))}` : styleImage, mockup: mockupUrl(listing, templates, style.productStyleId, c.styleColourId, c.imageKey || style.imageKey) }));
       const colourIds = new Set(colours.map((c: any) => c.styleColourId));
       const skus = (style.skus || [])
         .filter((s: any) => colourIds.has(s.styleColourId))
@@ -171,6 +192,8 @@ router.get("/products/:id", handle(async (req) => {
       listingId: listing.listingId,
       title: listing.design.title,
       story: listing.design.story,
+      design: listing.design.slug,
+      tags: tagsOf(listing.design),
       seoTitle: listing.design.seoTitle,
       seoDescription: listing.design.seoDescription,
       productType: { name: listing.productType.name, slug: listing.productType.slug, category: listing.productType.category },
@@ -203,15 +226,11 @@ router.get("/products/:id/mockup", handle(async (req, res) => {
 
 // GET /store/banners?placement=home_hero: active banners inside their start/end dates, in sort order.
 router.get("/banners", handle(async (req) => {
-  const now = new Date();
   const rows = await pod(req.sequelize).Banner.findAll({
     where: {
       ...live,
       placement: req.query.placement === "category" ? "category" : "home_hero",
-      [Op.and]: [
-        { [Op.or]: [{ startsAt: null }, { startsAt: { [Op.lte]: now } }] },
-        { [Op.or]: [{ endsAt: null }, { endsAt: { [Op.gt]: now } }] },
-      ],
+      ...runningNow(),
     },
     order: [["sort", "ASC"], ["bannerId", "DESC"]],
     limit: 10,
@@ -238,6 +257,15 @@ router.get("/styles/:id/image", handle(async (req, res) => {
   }
   need(key, "Image not found", 404);
   await sendProductImage(res, key, "public, max-age=3600");
+}));
+
+// GET /store/designs/:slug: one published design, for its own page (its products: /store/products, by design).
+router.get("/designs/:slug", handle(async (req) => {
+  const m = pod(req.sequelize);
+  const { attributes, include, where } = publishedDesign(m);
+  const design = await m.Design.findOne({ where: { ...where, slug: String(req.params.slug) }, attributes, include });
+  need(design, "Design not found", 404);
+  return { data: { slug: design.slug, title: design.title, story: design.story || null, seoTitle: design.seoTitle, seoDescription: design.seoDescription, image: artworkUrl(design), tags: tagsOf(design) } };
 }));
 
 // GET /store/designs/:id/artwork: artwork of published designs only.

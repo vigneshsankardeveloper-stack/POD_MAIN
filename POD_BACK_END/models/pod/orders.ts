@@ -15,6 +15,7 @@ export default (sequelize: Sequelize) => {
     phoneVerifiedAt: { type: DATE },
     email: { type: STRING(150) },
     name: { type: STRING(150) },
+    photoKey: { type: STRING(300) }, // "customers/<file>", see utils/userPhotos.ts (sql/023)
     status: { type: STRING(10), allowNull: false, defaultValue: "active", validate: { isIn: [["active", "blocked"]] } },
     codBlocked: { type: BOOLEAN, allowNull: false, defaultValue: false },
     codBlockReason: { type: STRING(200) },
@@ -34,6 +35,17 @@ export default (sequelize: Sequelize) => {
     pincode: { type: STRING(6), allowNull: false },
     isDefault: { type: BOOLEAN, defaultValue: false },
   }), { indexes: [{ fields: ["customerId"] }] });
+
+  // One-time codes a shopper signs in with. Only a keyed hash of the code is kept.
+  const CustomerOtp = define("CustomerOtp", "customer_otps", withAudit({
+    customerOtpId: { type: INTEGER, primaryKey: true, autoIncrement: true },
+    phone: { type: STRING(20), allowNull: false },
+    codeHash: { type: STRING(64), allowNull: false },
+    ip: { type: STRING(45) },
+    attempts: { type: INTEGER, allowNull: false, defaultValue: 0 },
+    expiresAt: { type: DATE, allowNull: false },
+    usedAt: { type: DATE },
+  }), { indexes: [{ fields: ["phone", "createdAt"] }, { fields: ["ip", "createdAt"] }] });
 
   const Coupon = define("Coupon", "coupons", withAudit({
     couponId: { type: INTEGER, primaryKey: true, autoIncrement: true },
@@ -180,5 +192,5 @@ export default (sequelize: Sequelize) => {
     OrderItem.hasMany(OrderItemEvent, { foreignKey: "orderItemId", as: "events" });
   }
 
-  return { Customer, Address, Coupon, CouponRedemption, Order, OrderItem, OrderItemEvent, OrderNote, Payment, CodDecision, RtoStat };
+  return { Customer, CustomerOtp, Address, Coupon, CouponRedemption, Order, OrderItem, OrderItemEvent, OrderNote, Payment, CodDecision, RtoStat };
 };

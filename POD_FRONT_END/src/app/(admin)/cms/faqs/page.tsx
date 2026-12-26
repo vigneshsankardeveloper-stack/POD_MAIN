@@ -11,7 +11,7 @@ const drawer: DrawerConfig = {
   newRecord: { sort: 0 },
   fields: [
     { key: "question", label: "Question", icon: "info", required: true, maxLength: 255 },
-    { key: "answer", label: "Answer", icon: "edit", required: true },
+    { key: "answer", label: "Answer", icon: "edit", type: "textarea", rows: 6, required: true },
     { key: "groupName", label: "Group", icon: "list", maxLength: 60, hint: "e.g. Shipping, Returns" },
     { key: "sort", label: "Sort order", icon: "list", type: "number" },
   ],

@@ -16,7 +16,15 @@ export interface ProductSummary extends Partial<Price> {
   baseImage: string | null;
   printBox: Box | null;
   mockupImage: string | null;
+  /** slug of the design */
+  design: string;
+  tags: Tag[];
+  /** colours and sizes that can be bought now */
+  colours: { name: string; hex: string }[];
+  sizes: string[];
+  inStock: boolean;
 }
+export interface Tag { slug: string; name: string }
 
 export interface Colour { styleColourId: number; name: string; hex: string; image: string | null; mockup: string | null }
 
@@ -47,6 +55,8 @@ export interface Product {
   listingId: number;
   title: string;
   story: string | null;
+  design: string;
+  tags: Tag[];
   seoTitle: string | null;
   seoDescription: string | null;
   productType: ProductType;
@@ -69,5 +79,69 @@ export interface CartLine {
   size: string;
   price: number;
   image: string | null;
+  /** blank product photo and where the design goes on it; carts saved before these existed have none */
+  photo?: string | null;
+  printBox?: Box | null;
   qty: number;
 }
+
+// ---- Content the admin manages (POD_BACK_END/routes/store-content.ts) ----
+
+export interface NavLink { navItemId: number; label: string; link: string }
+export interface Site {
+  announcement: { text: string; couponCode: string | null } | null;
+  nav: (NavLink & { children: NavLink[] })[];
+  pages: { slug: string; title: string }[];
+  hasFaqs: boolean;
+  hasCollections: boolean;
+  /** paise; null when no order ships free */
+  freeShippingFrom: number | null;
+  returnDays: number;
+  cod: boolean;
+  maintenance: boolean;
+}
+export interface ContentPage { slug: string; title: string; body: string | null; seoTitle: string | null; seoDescription: string | null }
+export interface Faq { faqId: number; question: string; answer: string; groupName: string | null }
+export interface Collection { collectionId: number; slug: string; title: string; intro: string | null; banner: string | null; listingIds: number[] }
+export interface HomeSection {
+  homeSectionId: number;
+  type: "new_drops" | "featured" | "collections" | "categories" | "meet_artist";
+  title: string;
+  limit: number;
+  collections?: Collection[];
+  /** featured: null means the most popular products */
+  listingIds?: number[] | null;
+  text?: string | null;
+  link?: string | null;
+}
+export interface Design { slug: string; title: string; story: string | null; seoTitle: string | null; seoDescription: string | null; image: string | null; tags: Tag[] }
+
+// ---- Buying (POD_BACK_END/routes/store-customer.ts). Money in paise. ----
+
+export interface Shopper { phone: string; name: string; email: string; photo: string | null }
+export interface AddressFields { name: string; phone: string; line1: string; line2: string | null; landmark: string | null; city: string; stateCode: string; pincode: string }
+export interface SavedAddress extends AddressFields { addressId: number; isDefault: boolean }
+export interface Quote {
+  lines: { listingId: number; skuId: number; qty: number; price: number | null; error: string | null }[];
+  online: boolean;
+  totals: { subtotal: number; discount: number; shippingFee: number; codFee: number; grandTotal: number } | null;
+  coupon: { code: string; discount: number; freeShipping: boolean } | null;
+  couponError: string | null;
+  /** order value that ships free, when this one does not yet */
+  freeShippingFrom: number | null;
+  cod: { fee: number; allowed: boolean; message: string | null } | null;
+}
+export interface OrderUnit {
+  orderItemId: number; listingId: number; title: string; status: string; price: number; image: string | null; baseImage: string | null; printBox: Box | null;
+  variant: { productType: string; style: string; colour: string; size: string } | null;
+  canCancel: boolean; canReturn: boolean;
+}
+export interface Parcel { shipmentId: number; status: string; courier: string | null; awb: string | null; eta: string | null; deliveredAt?: string | null; trackingUrl: string | null; history: { status: string; location: string | null; at: string }[] }
+export interface Order {
+  number: string; placedAt: string; status: string; paymentMethod: string; paymentStatus: string;
+  subtotal: number; discount: number; shippingFee: number; codFee: number; total: number; dueOnDelivery: number;
+  address: AddressFields | null; items: OrderUnit[]; shipments: (Parcel & { itemIds: number[] })[];
+  invoices: { number: string; total: number; issuedAt: string }[];
+  returnDays: number;
+}
+export interface TrackedOrder { number: string; placedAt: string; status: string; city: string | null; items: { title: string; productType?: string; status: string }[]; shipments: Parcel[] }

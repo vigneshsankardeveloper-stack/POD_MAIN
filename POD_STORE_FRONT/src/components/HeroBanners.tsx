@@ -1,47 +1,54 @@
 "use client";
 // Home hero: the active "home hero" banners from the admin (CMS → Banners) as a slider.
 // Mobile image on narrow screens, desktop image otherwise; each slide links to its Link when set.
-// Without banners it shows the plain heading.
+// Without banners (or when their images do not load) it shows the store's own hero.
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { storeApi } from "@/lib/store";
+import LineIcon from "./LineIcon";
 import type { Banner } from "@/lib/types";
 
 const SLIDE_MS = 6000;
 
-export default function HeroBanners() {
-  const [banners, setBanners] = useState<Banner[] | null>(null);
+export default function HeroBanners({ rows }: { rows: Banner[] }) {
+  const [banners, setBanners] = useState(rows);
+  const drop = (id: number) => { setIndex(0); setBanners((cur) => cur.filter((b) => b.bannerId !== id)); };
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    storeApi<Banner[]>("/banners?placement=home_hero").then(setBanners).catch(() => setBanners([]));
-  }, []);
-
-  useEffect(() => {
-    if (!banners || banners.length < 2 || paused) return;
+    if (banners.length < 2 || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setInterval(() => setIndex((i) => (i + 1) % banners.length), SLIDE_MS);
     return () => clearInterval(t);
   }, [banners, paused]);
 
-  if (!banners?.length) {
+  if (!banners.length) {
     return (
       <section className="hero">
-        <h1>Original designs, printed for you</h1>
-        <p>Every piece is made to order.</p>
+        <img className="hero-sky" src="/hero/sky.webp" alt="" width={1920} height={1080} fetchPriority="high" />
+        <img className="hero-stage" src="/hero/stage.webp" alt="A framed print, a black T-shirt on a gold rail and a black mug with the lotus design, on a round stone stage above the clouds" width={1784} height={1451} fetchPriority="high" />
+        <div className="petals" aria-hidden="true">{[1, 2, 1, 2, 1, 2].map((n, i) => <img key={i} src={`/hero/petal-${n}.webp`} alt="" width={212} height={104} />)}</div>
+        <div className="wrap hero-text">
+          <h1>Original art on things you use every day</h1>
+          <p>Every piece is printed after you order it, then checked and sent to you.</p>
+          <div className="hero-links">
+            <a href="#shop" className="btn btn-light">Shop the collection <LineIcon name="right" size={20} /></a>
+          </div>
+        </div>
+        <svg className="wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 C 130 74 200 6 380 4 C 560 2 640 86 840 82 C 1040 78 1120 8 1270 10 C 1360 11 1400 52 1440 58 V120 H0Z" /></svg>
       </section>
     );
   }
 
   const go = (i: number) => setIndex((i + banners.length) % banners.length);
   return (
-    <section className="banners" aria-roledescription="carousel" aria-label="Featured" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <section className="banners" aria-roledescription="carousel" aria-label="Featured" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+      <h1 className="sr-only">Shunya: original art, printed on demand</h1>
       <div className="banners-track" style={{ transform: `translateX(-${index * 100}%)` }}>
         {banners.map((b, i) => {
           const picture = (
             <picture>
               {b.mobile && <source media="(max-width: 640px)" srcSet={b.mobile} />}
-              <img src={b.desktop || b.mobile || undefined} alt={b.title} loading={i === 0 ? "eager" : "lazy"} />
+              <img src={b.desktop || b.mobile || undefined} alt={b.title} loading={i === 0 ? "eager" : "lazy"} onError={() => drop(b.bannerId)} />
             </picture>
           );
           const external = b.link && /^https?:\/\//.test(b.link);

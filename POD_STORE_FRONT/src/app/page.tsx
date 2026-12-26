@@ -1,64 +1,22 @@
-"use client";
-// Shop: product grid with category filter and search.
-import { useEffect, useState } from "react";
-import { CATEGORIES, storeApi } from "@/lib/store";
-import type { ProductSummary } from "@/lib/types";
-import ProductCard from "@/components/ProductCard";
-import { track } from "@/lib/track";
-import HeroBanners from "@/components/HeroBanners";
+import type { Metadata } from "next";
+import Shop from "@/components/Shop";
+import { onePerType } from "@/lib/looks";
+import { loadBanners, loadSite, serverApi } from "@/lib/server";
+import type { Faq, HomeSection, Product, ProductSummary } from "@/lib/types";
 
-export default function ShopPage() {
-  const [category, setCategory] = useState("");
-  const [q, setQ] = useState("");
-  const [products, setProducts] = useState<ProductSummary[] | null>(null);
-  const [error, setError] = useState("");
+export const metadata: Metadata = {
+  title: "Shunya: original art on T-shirts, mugs and frames",
+  description: "Original designs by one artist, printed after you order on T-shirts, mugs and frames.",
+};
 
-  useEffect(() => {
-    const params = new URLSearchParams();
-    if (category) params.set("category", category);
-    if (q.trim()) params.set("q", q.trim());
-    const t = setTimeout(() => {
-      setError("");
-      storeApi<ProductSummary[]>(`/products?${params}`).then(setProducts).catch((e) => setError(e.message));
-    }, 250);
-    return () => clearTimeout(t);
-  }, [category, q]);
+// The page still opens, with its standard layout, when some of this content cannot be read.
+const list = <T,>(path: string) => serverApi<T[]>(path).catch((error): T[] => { console.error(error); return []; });
 
-  // Store tracking: a search counts once typing stops.
-  useEffect(() => {
-    const text = q.trim();
-    if (text.length < 2) return;
-    const t = setTimeout(() => track({ action: "search", q: text }), 1200);
-    return () => clearTimeout(t);
-  }, [q]);
-  const pickCategory = (value: string) => {
-    if (value === category) return;
-    setCategory(value);
-    track({ action: "filter", category: value || "all" });
-  };
-
-  return (
-    <>
-      <HeroBanners />
-
-      <div className="toolbar">
-        <div className="chips" role="tablist">
-          {CATEGORIES.map((c) => (
-            <button key={c.value} role="tab" aria-selected={category === c.value} className={`chip ${category === c.value ? "on" : ""}`} onClick={() => pickCategory(c.value)}>
-              {c.label}
-            </button>
-          ))}
-        </div>
-        <input className="search" type="search" placeholder="Search designs" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search designs" />
-      </div>
-
-      {error && <p className="notice error">{error}</p>}
-      {!error && products === null && <p className="notice">Loading…</p>}
-      {!error && products?.length === 0 && <p className="notice">No products here yet. Check back soon.</p>}
-
-      <div className="grid">
-        {products?.map((p) => <ProductCard key={p.listingId} product={p} />)}
-      </div>
-    </>
-  );
+// Reading the address here has the server send the whole page, filters included, so it shows at once and search engines can read it.
+export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const [{ q }, sections, faqs, banners, products, site] = await Promise.all([searchParams, list<HomeSection>("/home-sections"), list<Faq>("/faqs"), loadBanners(), list<ProductSummary>("/products"), loadSite()]);
+  // The most popular design, in full on each of its products, for the viewer.
+  const design = products[0]?.design;
+  const onDesign = (await Promise.all(onePerType(products.filter((p) => p.design === design)).slice(0, 4).map((p) => serverApi<Product>(`/products/${p.listingId}`).catch(() => null)))).filter((p) => p !== null);
+  return <Shop sections={sections} faqs={faqs} site={site} banners={banners} viewer={onDesign} products={q || !products.length ? null : products} />;
 }

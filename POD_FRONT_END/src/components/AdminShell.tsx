@@ -6,7 +6,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { api } from "@/lib/api";
 import { useSession } from "@/components/SessionProvider";
-import BrandLogo from "@/components/BrandLogo";
 import Loader from "@/components/Loader";
 import Icon from "@/components/Icon";
 import MenuIcon from "@/components/MenuIcon";
@@ -132,7 +131,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
       <aside className="sidebar">
         <div className="sidebar-top">
           <div className="brand">
-            <span className="brand-clip"><BrandLogo tone="dark" height={slim ? 30 : 34} /></span>
+            <img className="brand-logo" src="/brand/shunya-mark.svg" width={48} height={48} alt="Shunya" draggable={false} />
           </div>
           {mobile && (
             <button type="button" className="nav-close" onClick={() => setMobileOpen(false)} aria-label="Close menu">

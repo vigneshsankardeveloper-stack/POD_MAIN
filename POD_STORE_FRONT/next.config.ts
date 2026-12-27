@@ -6,6 +6,8 @@ const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:3002";
 const nextConfig: NextConfig = {
   devIndicators: false,
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
+  // Small copies of the artwork for the round design buttons (smallArt in looks.ts). The address carries a version, so a copy can be kept for a day.
+  images: { localPatterns: [{ pathname: "/api/store/designs/**" }], minimumCacheTTL: 86400 },
   async rewrites() {
     return [{ source: "/api/store/:path*", destination: `${BACKEND_URL}/store/:path*` }];
   },

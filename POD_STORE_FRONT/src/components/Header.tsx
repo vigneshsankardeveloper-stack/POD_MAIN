@@ -1,8 +1,8 @@
 "use client";
-// Plain white bar: Shop and the product types on the left, the logo in the middle, search, wishlist, account and cart on the right.
+// Menu bar: the logo on the left, the pages in the middle, search, wishlist, account and cart on the right.
 // Smaller screens get one menu.
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { LOOKS } from "@/lib/looks";
 import type { Site } from "@/lib/types";
@@ -17,6 +17,13 @@ export interface ShopType { slug: string; name: string; art: string | null }
 // types: the product types on sale. site.nav: extra links set in the admin (Content > Navigation).
 export default function Header({ site, types }: { site: Site; types: ShopType[] }) {
   const router = useRouter();
+  const path = usePathname();
+  const links = [
+    ...(site.hasCollections ? [["/collections", "Collections"]] : []),
+    ["/#customize", "Customize"],
+    ...(site.pages.some((p) => p.slug === "about") ? [["/pages/about", "Our Story"]] : []),
+    ["/track", "Track order"],
+  ];
   const { count } = useCart();
   const { ids } = useWishlist();
   const [open, setOpen] = useState<"menu" | "search" | null>(null);
@@ -41,9 +48,11 @@ export default function Header({ site, types }: { site: Site; types: ShopType[] 
     <header ref={bar} className="header" onKeyDown={(e) => e.key === "Escape" && close()}>
       <div className="wrap">
         <div className="bar">
+          <Link href="/" className="brand" onClick={close}><img src="/brand/logo-dark.webp" alt="Shunya, home" width={640} height={146} /></Link>
           <nav className="bar-links" aria-label="Main">
+            <Link href="/" className="bar-link bar-home" onClick={close}>Home</Link>
             <button type="button" className="bar-link" onClick={() => toggle("menu")} aria-expanded={open === "menu"} aria-controls="shop-menu">Shop</button>
-            {types.slice(0, 3).map((t) => <Link key={t.slug} href={`/?type=${t.slug}#shop`} className="bar-link bar-type" onClick={close}>{LOOKS[t.slug]?.many || t.name}</Link>)}
+            {links.map(([href, label]) => <Link key={href} href={href} className="bar-link" aria-current={path === href ? "page" : undefined} onClick={close}>{label}</Link>)}
             {site.nav.map((n) => (n.children.length ? (
               <details key={n.navItemId} className="submenu" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false; }}>
                 <summary className="bar-link">{n.label}</summary>
@@ -57,7 +66,6 @@ export default function Header({ site, types }: { site: Site; types: ShopType[] 
           <button type="button" className="icon-btn menu-btn" onClick={() => toggle("menu")} aria-expanded={open === "menu"} aria-controls="shop-menu" aria-label={open === "menu" ? "Close menu" : "Open menu"}>
             <LineIcon name={open === "menu" ? "close" : "menu"} />
           </button>
-          <Link href="/" className="brand" onClick={close}><img src="/brand/logo-dark.webp" alt="Shunya, home" width={640} height={146} /></Link>
           <div className="bar-actions">
             <button type="button" className="icon-btn wide-only" onClick={() => toggle("search")} aria-expanded={open === "search"} aria-label="Search"><Icon name="search" size={38} /></button>
             <Link href="/wishlist" className="icon-btn wide-only" aria-label={`Wishlist, ${ids.length} saved`}><Icon name="wishlist-heart" size={38} />{ids.length > 0 && <span className="badge">{ids.length}</span>}</Link>
@@ -72,7 +80,7 @@ export default function Header({ site, types }: { site: Site; types: ShopType[] 
             </div>
             <div className="menu-more">
               {site.nav.flatMap((n) => [n, ...n.children]).map((n) => <SmartLink key={n.navItemId} href={n.link} onClick={close}>{n.label}</SmartLink>)}
-              <Link href="/track" onClick={close}>Track order</Link>
+              {links.map(([href, label]) => <Link key={href} href={href} onClick={close}>{label}</Link>)}
               <div>
                 <button type="button" className="icon-btn" onClick={() => setOpen("search")} aria-label="Search"><Icon name="search" size={38} /></button>
                 <Link href="/wishlist" className="icon-btn" onClick={close} aria-label={`Wishlist, ${ids.length} saved`}><Icon name="wishlist-heart" size={38} />{ids.length > 0 && <span className="badge">{ids.length}</span>}</Link>

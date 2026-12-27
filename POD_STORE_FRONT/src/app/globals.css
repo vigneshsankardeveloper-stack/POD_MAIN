@@ -95,7 +95,7 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .price.big .off { font-size: 1rem; }
 .skeleton { min-height: 340px; border-radius: var(--card-radius); background: #efdcd5; animation: pulse 1.4s ease-in-out infinite alternate; }
 .skeleton.hero-wait { min-height: 0; }
-.skeleton.hero-wait.full { height: 620px; }
+.skeleton.hero-wait.full { height: 620px; margin-bottom: 3600px; } /* keeps the footer, and its pictures, far below until the page is in */
 @keyframes pulse { to { opacity: 0.55; } }
 .empty { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 56px 16px; text-align: center; }
 .empty h1, .empty h2 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.1; }

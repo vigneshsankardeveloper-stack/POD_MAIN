@@ -10,6 +10,7 @@ import { useAccount } from "./AccountProvider";
 import AddressForm from "./AddressForm";
 import { useCart, useQuote } from "./CartProvider";
 import Icon from "./Icon";
+import Mockup from "./Mockup";
 import SignIn from "./SignIn";
 import Totals from "./Totals";
 
@@ -128,7 +129,7 @@ export default function Checkout() {
           <ul className="mini-lines">
             {items.map((i) => {
               const line = quote?.lines.find((l) => l.listingId === i.listingId && l.skuId === i.skuId);
-              return <li key={`${i.listingId}-${i.skuId}`}><span>{i.title}, {i.productType} × {i.qty}<br /><span className="muted small">{[i.colour, i.size].filter(Boolean).join(", ")}</span>{line?.error && <span className="small error"><br />{line.error}</span>}</span><span>{rupees((line?.price ?? i.price) * i.qty)}</span></li>;
+              return <li key={`${i.listingId}-${i.skuId}`}><Mockup className="line-thumb" baseImage={i.photo} printBox={i.printBox} art={i.image} alt="" /><span>{i.title}, {i.productType} × {i.qty}<br /><span className="muted small">{[i.colour, i.size].filter(Boolean).join(", ")}</span>{line?.error && <span className="small error"><br />{line.error}</span>}</span><span>{rupees((line?.price ?? i.price) * i.qty)}</span></li>;
             })}
           </ul>
           {quote?.totals && <Totals totals={quote.totals} cod={address && cod?.allowed ? cod.fee : 0} />}

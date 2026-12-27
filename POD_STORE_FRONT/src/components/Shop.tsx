@@ -9,10 +9,12 @@ import type { Banner, HomeSection, ProductSummary, Site } from "@/lib/types";
 import Icon from "@/components/Icon";
 import ProductCard from "@/components/ProductCard";
 import SmartLink from "@/components/SmartLink";
-import Offer from "@/components/Offer";
+import Studio from "@/components/Studio";
+import Process from "@/components/Process";
+import Ruled from "@/components/Ruled";
 import HomeStory from "@/components/HomeStory";
 import TypeTiles from "@/components/TypeTiles";
-import PieceCard from "@/components/PieceCard";
+import PieceRow from "@/components/PieceRow";
 import { track } from "@/lib/track";
 import HeroBanners from "@/components/HeroBanners";
 
@@ -43,6 +45,10 @@ function ShopView({ sections, site, banners, products: loaded }: ShopProps) {
     router.replace(`/?${next}`, { scroll: false });
   };
 
+  // The sections arrive after the browser has tried a link such as /#customize, so go there now.
+  useEffect(() => {
+    if (window.location.hash && window.scrollY < 5) document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+  }, []);
   useEffect(() => {
     if (urlQ === sentQ.current) return;
     sentQ.current = urlQ;
@@ -119,27 +125,23 @@ function ShopView({ sections, site, banners, products: loaded }: ShopProps) {
   if (!filtered) {
     return (
       <>
-        <HeroBanners rows={banners} />
-        <TypeTiles products={products || []} title={tiles?.title || "Find your piece"} />
+        <HeroBanners rows={banners} products={products || []} />
+        <TypeTiles products={products || []} title={tiles?.title || "Our Collections"} />
+        <Studio products={products || []} />
         {sections.filter((s) => s.type === "new_drops" || s.type === "featured").map(productRow)}
         <section id="shop" className="home-block" aria-labelledby="shop-title">
-          <div className="centred"><h2 id="shop-title">Popular now</h2><p className="muted">Prices include all taxes</p></div>
+          <Ruled id="shop-title" title="Popular now" text="Prices include all taxes" />
           {problem}
           {!error && products?.length === 0 && <p className="empty muted">New pieces are on the way.</p>}
-          <div className="pieces">{(products || []).slice(0, 8).map((p) => <PieceCard key={p.listingId} product={p} />)}</div>
-          {products && products.length > 8 && <p className="centred"><Link href="/?all=1#shop" className="btn btn-line">See all {products.length} pieces</Link></p>}
+          <PieceRow products={(products || []).slice(0, 12)}>
+            <Link href="/?all=1#shop" className="btn btn-line">See all {products?.length} pieces</Link>
+          </PieceRow>
         </section>
-        <HomeStory title={artist?.title} text={artist?.text} link={artist?.link} />
+        <HomeStory title={artist?.title} text={artist?.text} link={artist?.link || (site.pages.some((p) => p.slug === "about") ? "/pages/about" : null)} />
         <section id="how" className="home-block" aria-labelledby="how-title">
-          <h2 id="how-title" className="centred">Nothing is printed until you order it</h2>
-          <ol className="stages">
-            <li><strong>You choose</strong><p>A design, a colour and your size</p></li>
-            <li><strong>We print it</strong><p>Made for your order, not taken off a shelf</p></li>
-            <li><strong>We check it</strong><p>Every print is looked over before it is packed</p></li>
-            <li><strong>We send it</strong><p>Tracked all the way to your door</p></li>
-          </ol>
+          <Ruled id="how-title" title="Our Process" text="From our drawing table to your door" lotus />
+          <Process />
         </section>
-        <Offer site={site} />
       </>
     );
   }

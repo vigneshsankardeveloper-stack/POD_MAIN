@@ -6,8 +6,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useCart } from "@/components/CartProvider";
 import { alongside, bySize, percentOff, rupees, storeApi } from "@/lib/store";
 import type { Product, ProductSummary, SizeChart, Style } from "@/lib/types";
-import Mockup from "@/components/Mockup";
 import ProductCard from "@/components/ProductCard";
+import ProductStage from "@/components/ProductStage";
+import Ruled from "@/components/Ruled";
 import QtyStepper from "@/components/QtyStepper";
 import Icon from "./Icon";
 import WishButton from "@/components/WishButton";
@@ -90,6 +91,7 @@ export default function ProductView({ start }: { start: Product }) {
     return true;
   };
   const { sameDesign, similar } = alongside(others, product);
+  const siblings = others.filter((p) => p.productType.slug === product.productType.slug && p.image).slice(0, 5);
 
   const share = async () => {
     const data = { title: `${product.title} · Shunya`, url: window.location.href };
@@ -107,12 +109,12 @@ export default function ProductView({ start }: { start: Product }) {
   return (
     <div className="product">
       <div className="product-photo">
-        <Mockup className="product-media" rendered={colour?.mockup} baseImage={colour?.image || style.image} printBox={style.printBox} art={product.image} alt={product.title} tint={colour?.hex} />
+        <ProductStage product={product} style={style} colour={colour} siblings={siblings} />
       </div>
 
       <div className="product-info">
         <nav className="crumbs muted small" aria-label="Breadcrumb"><Link href="/?all=1#shop">Shop</Link> / <Link href={`/?type=${product.productType.slug}#shop`}>{product.productType.name}</Link></nav>
-        <h1>{product.title}</h1>
+        <h1>{product.title} <em>{product.productType.name}</em></h1>
         <div className="price big">
           {rupees(shown.price)} {shown.showMrp && <s className="muted">{rupees(shown.mrp)}</s>}
           {off > 0 && <span className="off">{off}% off</span>}
@@ -131,11 +133,9 @@ export default function ProductView({ start }: { start: Product }) {
         )}
 
         <fieldset>
-          <legend>Colour{colour ? `: ${colour.name}` : ""}</legend>
-          <div className="swatches">
-            {style.colours.map((c) => (
-              <button key={c.styleColourId} title={c.name} aria-label={c.name} aria-pressed={c.styleColourId === colourId} className={`swatch ${c.styleColourId === colourId ? "on" : ""}`} style={{ background: c.hex }} onClick={() => { setColourId(c.styleColourId); setSize(null); }} />
-            ))}
+          <legend>Colour</legend>
+          <div className="studio-colours">
+            {style.colours.map((c) => <button key={c.styleColourId} type="button" aria-pressed={c.styleColourId === colourId} onClick={() => { setColourId(c.styleColourId); setSize(null); }}><i style={{ background: c.hex }} />{c.name}</button>)}
           </div>
         </fieldset>
 
@@ -188,7 +188,7 @@ export default function ProductView({ start }: { start: Product }) {
       </div>
 
       {[["The same design on", sameDesign], ["You may also like", similar]].map(([title, rows]) => (rows as ProductSummary[]).length > 0 && (
-        <section key={title as string} className="alongside"><h2>{title as string}</h2><div className="grid spaced">{(rows as ProductSummary[]).map((p) => <ProductCard key={p.listingId} product={p} />)}</div></section>
+        <section key={title as string} className="alongside"><Ruled title={title as string} /><div className="grid spaced">{(rows as ProductSummary[]).map((p) => <ProductCard key={p.listingId} product={p} />)}</div></section>
       ))}
 
       <div className="buy-bar">

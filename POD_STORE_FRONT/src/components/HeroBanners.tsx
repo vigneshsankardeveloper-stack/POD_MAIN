@@ -4,11 +4,12 @@
 // Without banners (or when their images do not load) it shows the store's own hero.
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { Banner } from "@/lib/types";
+import type { Banner, ProductSummary } from "@/lib/types";
+import HeroScene from "./HeroScene";
 
 const SLIDE_MS = 6000;
 
-export default function HeroBanners({ rows }: { rows: Banner[] }) {
+export default function HeroBanners({ rows, products }: { rows: Banner[]; products: ProductSummary[] }) {
   const [banners, setBanners] = useState(rows);
   const drop = (id: number) => { setIndex(0); setBanners((cur) => cur.filter((b) => b.bannerId !== id)); };
   const [index, setIndex] = useState(0);
@@ -20,18 +21,7 @@ export default function HeroBanners({ rows }: { rows: Banner[] }) {
     return () => clearInterval(t);
   }, [banners, paused]);
 
-  if (!banners.length) {
-    return (
-      <section className="lead">
-        <div className="lead-photo"><img src="/home/desk.webp" alt="A black mug with the lotus design on a sunlit desk" width={1600} height={1600} fetchPriority="high" /></div>
-        <div className="lead-text">
-          <h1>Original art <br />for every day</h1>
-          <p>Every piece is printed after you order it, then checked and sent to you.</p>
-          <a href="#shop" className="btn">Shop the collection</a>
-        </div>
-      </section>
-    );
-  }
+  if (!banners.length) return <HeroScene products={products} />;
 
   const go = (i: number) => setIndex((i + banners.length) % banners.length);
   return (

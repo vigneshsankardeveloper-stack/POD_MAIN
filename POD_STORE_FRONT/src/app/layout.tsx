@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Cormorant_Garamond, Figtree } from "next/font/google";
+import { Figtree, Libre_Baskerville } from "next/font/google";
 import { AccountProvider } from "@/components/AccountProvider";
 import { CartProvider } from "@/components/CartProvider";
 import { WishlistProvider } from "@/components/WishlistProvider";
@@ -14,10 +14,11 @@ import "./globals.css";
 import "./classic.css";
 import "./home.css";
 
-const display = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-display" });
+// The letters of the logo: it is set in Baskerville SemiBold, and this is the free web font of the same design.
+const display = Libre_Baskerville({ subsets: ["latin"], weight: ["500", "600"], style: ["normal", "italic"], variable: "--font-display" });
 const sans = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-sans" });
 
-export const viewport: Viewport = { themeColor: "#ffffff" };
+export const viewport: Viewport = { themeColor: "#fdf5f0" };
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || "http://localhost:3011"),
   title: "Shunya Store",

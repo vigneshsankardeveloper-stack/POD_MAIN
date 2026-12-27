@@ -698,11 +698,7 @@ body.drawer-open .tour-fab { display: none; } /* out of the way while a form is 
 .brand-logo { display: block; flex-shrink: 0; user-select: none; }
 .ornament { display: block; pointer-events: none; user-select: none; }
 
-/* Menu: one logo. Shrinking the menu clips it down to its lotus (the left 42px at this height), lined up over the menu icons, so nothing jumps. */
-.sidebar .brand-clip { display: block; overflow: hidden; max-width: 160px; transition: max-width 0.28s var(--ease-out), margin 0.28s var(--ease-out); }
-.sidebar .brand-clip .brand-logo { max-width: none; }
 .shell.collapsed .sidebar .brand { justify-content: flex-start; }
-.shell.collapsed .sidebar .brand-clip { max-width: 42px; margin-left: 10px; }
 
 /* Login + password reset: dark logo above the form. */
 .brand-lg { justify-content: center; padding: 0 0 4px; }

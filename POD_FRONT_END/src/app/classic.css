@@ -259,8 +259,8 @@ html[data-theme="dark"] .filter-select, html[data-theme="dark"] .input-wrap > se
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23e2c48a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
 }
 
-/* ---------- Frame: cream menu; the logo's panel and the menu's foot curve out into the page ---------- */
-.shell { --out: 38px; background: var(--canvas); }
+/* ---------- Frame: cream menu with a straight edge ---------- */
+.shell { background: var(--canvas); }
 .shell.slim { grid-template-columns: 116px minmax(0, 1fr); }
 .main-area { background: var(--canvas); }
 .sidebar { overflow: visible; }
@@ -268,12 +268,8 @@ html[data-theme="dark"] .filter-select, html[data-theme="dark"] .input-wrap > se
 .sidebar nav::-webkit-scrollbar { display: none; }
 .nav-link.active, .shell.slim .nav-parent.has-active, html[data-theme="dark"] .nav-link.active, html[data-theme="dark"] .shell.slim .nav-parent.has-active { background: var(--canvas); color: var(--gold-text); }
 @media (min-width: 861px) {
-  .sidebar { z-index: 41; } /* above the top bar, so the logo panel shows; below drawers and dialogs */
-  .sidebar::before, .sidebar::after { content: ""; display: block; position: absolute; z-index: 0; right: auto; left: calc(100% - 1px); width: calc(var(--out) + 1px); border-radius: 0; background: var(--menu); box-shadow: none; pointer-events: none; }
-  .sidebar::before { top: 0; bottom: auto; height: 104px; clip-path: path("M0 0H39V44C39 60 31 64 21 70C9 77 0 85 0 104Z"); }
-  .sidebar::after { top: auto; bottom: 0; height: 64px; clip-path: path("M0 0C0 40 14 64 39 64H0Z"); }
-  .topbar { padding-left: calc(var(--out) + 14px); }
-  .content { padding-left: calc(var(--out) + 2px); padding-right: 28px; }
+  .topbar, .content { padding-left: 28px; }
+  .content { padding-right: 28px; }
   /* The open page: a tab in the page's colour that flows into it. */
   .nav-link:not(.nav-sub).active, .shell.slim .nav-parent.has-active { position: relative; margin-right: 0; border-radius: 30px 0 0 30px; }
   .nav-link:not(.nav-sub).active::before, .nav-link:not(.nav-sub).active::after,
@@ -286,8 +282,8 @@ html[data-theme="dark"] .filter-select, html[data-theme="dark"] .input-wrap > se
 .nav-sub.active { border-radius: 12px; }
 
 .shell.slim .sidebar { padding: 20px 0 12px 12px; }
-.shell.slim .sidebar-top { width: calc(100% + var(--out)); padding: 0 0 40px 2px; }
-.shell.slim .sidebar .brand-clip { max-width: none; }
+.shell.slim .sidebar-top { padding: 0 0 20px 2px; }
+.shell.slim .sidebar .brand-logo { margin-left: 20px; } /* over the menu icons */
 .shell.slim .sidebar nav { gap: 6px; padding: 26px 0; }
 .shell.slim .nav-link {
   flex-direction: column; justify-content: center; gap: 5px; width: auto; margin: 0 10px 0 0; padding: 8px 4px; border-radius: 18px;
@@ -346,7 +342,7 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -0.012em; color: var(--ink); }
 .drawer-heading h2 { font-size: 22px; }
 .confirm-box h2 { font-size: 21px; }
 .section-title { font-size: 18px; font-weight: 700; color: var(--ink); }
-.ins-card-head h3, .card.filter-card .card-heading h2, .card.table-card .card-heading h2 { font-size: 18px; color: var(--ink); }
+.ins-card-head h3, .card.filter-card .card-heading h2, .card.table-card .card-heading h2 { font-size: 16px; letter-spacing: -0.02em; line-height: 1.3; color: var(--ink); }
 .btn, .btn-pill, .page-action, .btn-primary.btn-pill, .btn-outline.btn-pill, .filter-select, .search-box input, .clear-filters, .topbar-icon-btn.switch-btn { border-radius: 14px; }
 .btn-pill { font-family: var(--sans); font-size: 14px; }
 .btn-primary, .btn-primary.btn-pill, .page-action { box-shadow: none; }
@@ -374,7 +370,7 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -0.012em; color: var(--ink); }
 .dash-more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 22px; }
 .dash-card { padding: 18px 20px; border: 0; }
 .dash-card > header { margin: 0 0 12px; flex-wrap: nowrap; }
-.dash-card h2 { font-size: 19.5px; font-weight: 700; line-height: 1.25; }
+.dash-card h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
 .dash-sub { margin: -10px 0 8px; font-size: 13px; }
 .dash-card h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--ink); }
 .dash-more-link { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; min-height: 28px; font-size: 13px; color: var(--ink); text-decoration: none; }
@@ -515,8 +511,14 @@ html[data-theme="dark"] .dash a.dash-kpi { color: var(--ink); }
   .shell:not(.slim) .nav-sub.active { margin-right: 12px; }
   .shell:not(.slim) .sidebar-footer .account-row { width: calc(100% - 12px); }
 }
-@container (min-width: 821px) and (max-width: 1080px) {
+@container (min-width: 821px) and (max-width: 1300px) {
   .dash-who .avatar { display: none; }
   .dash-orders small { white-space: normal; }
+}
+@container (min-width: 1081px) and (max-width: 1200px) {
+  .dash-card h2 { font-size: 15.5px; }
+  .dash-stock-bars { gap: 4px; }
+  .dash-stock-bars > div { min-width: 32px; }
+  .dash-stock-bars small { font-size: 9.5px; letter-spacing: -0.03em; }
 }
 .pa-tag, html[data-theme="dark"] .pa-tag { background: #33343a; color: #fff; }

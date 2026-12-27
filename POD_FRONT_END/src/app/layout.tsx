@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Inter, Libre_Baskerville } from "next/font/google";
 import "./globals.css";
 import "./admin-theme.css";
 import "./classic.css";
 
-// Brand fonts: Playfair Display for headings (the same as the store), Inter for everything else
+// Brand fonts: Libre Baskerville for headings (the letters of the logo, the same as the store), Inter for everything else
 // (body, tables, forms, buttons). Downloaded at build time and self-hosted.
-const serif = Playfair_Display({ subsets: ["latin"], variable: "--font-serif" });
+const serif = Libre_Baskerville({ subsets: ["latin"], variable: "--font-serif" });
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {

@@ -47,7 +47,7 @@ export default function CartPage() {
 
   return (
     <div className="cart">
-      <h1>Your cart</h1>
+      <h1>Your <em>cart</em></h1>
       {undo}
       <div className="cart-cols">
         <div>
@@ -56,7 +56,7 @@ export default function CartPage() {
               <Link href={`/product/${i.listingId}`} tabIndex={-1} aria-hidden="true"><Mockup className="line-thumb" baseImage={i.photo} printBox={i.printBox} art={i.image} alt="" /></Link>
               <div className="line-info">
                 <Link href={`/product/${i.listingId}`} className="card-title">{i.title}</Link>
-                <div className="muted small">{[i.productType, i.style, i.colour, i.size].filter(Boolean).join(" · ")}</div>
+                <div className="muted small">{[i.productType, i.style?.replace(/\s/g, "") === i.size ? null : i.style, i.colour, i.size].filter(Boolean).join(" · ")}</div>
                 <button type="button" className="link small" aria-label={`Remove ${i.title}, ${i.productType}`} onClick={() => { remove(i); setRemoved(i); }}>Remove</button>
               </div>
               <QtyStepper value={i.qty} onChange={(qty) => setQty(i, qty)} label={`Quantity of ${i.title}, ${i.productType}`} />

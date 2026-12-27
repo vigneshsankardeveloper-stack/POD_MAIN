@@ -52,15 +52,6 @@ export const TOURS: PageTour[] = [
       { el: ".topbar-actions > :last-child", title: "Your account", text: "Your profile, password and sign out.", side: "bottom" },
     ],
   },
-  {
-    path: /^\/home$/,
-    steps: [
-      intro("Welcome", "Start here. The menu on the left opens everything your role can use."),
-      { el: ".sidebar nav", title: "Menu", text: "Every page you can open. Groups open to show their pages.", side: "right" },
-      { el: ".bell-btn", title: "Notifications", text: "New alerts appear here with a red count.", side: "bottom" },
-      { el: ".topbar-actions > :last-child", title: "Your account", text: "Your profile, password and sign out.", side: "bottom" },
-    ],
-  },
 
   // ---- Catalog ----
   {

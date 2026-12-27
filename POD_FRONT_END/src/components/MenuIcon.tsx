@@ -4,7 +4,6 @@ import Icon from "@/components/Icon";
 // A route that is not listed here falls back to the line icon saved on the menu.
 // All 60 files are in public/menu-icons: to change one, point its route at another file name.
 const MENU_ICONS: Record<string, string> = {
-  "/home": "home",
   "/dashboard": "donut",
   "/store-preview": "storefront",
   "/catalog": "tshirt",

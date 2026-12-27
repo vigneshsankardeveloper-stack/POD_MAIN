@@ -116,7 +116,6 @@ legend { font-weight: 600; margin-bottom: 10px; }
 .swatch { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--field); box-shadow: inset 0 0 0 4px #fff; }
 .swatch.on { outline: 2px solid var(--brand); outline-offset: 2px; }
 .buy { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-.buy-btn { flex: 1 1 160px; min-height: 52px; }
 .product-info > .ok { min-height: 1.5em; margin: 8px 0; }
 .buy-bar { display: none; }
 .stepper { display: inline-flex; align-items: center; border: 1px solid var(--field); border-radius: var(--radius); background: var(--surface); }
@@ -150,7 +149,7 @@ legend { font-weight: 600; margin-bottom: 10px; }
   .product { grid-template-columns: 1fr; gap: 20px; }
   .product-media.mockup { position: relative; top: 0; }
   /* The bar below is always in reach, so the page's own button is not needed */
-  .buy-btn { display: none; }
+  .buy .buy-btn { display: none; }
   .buy-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; position: fixed; bottom: 0; left: 0; right: 0; z-index: 5; padding: 10px 20px calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); font-size: 1.2rem; }
   body:has(.buy-bar) .footer { padding-bottom: 76px; }
   .buy-bar .btn { flex: 0 1 220px; font-size: 1rem; }
@@ -290,7 +289,6 @@ label.choice { cursor: pointer; }
 .timeline li::marker { color: var(--brand); }
 .return-form { margin-top: 20px; max-width: 560px; }
 .return-form fieldset { display: grid; gap: 12px; margin: 0; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
-.buy-now { flex: 1 0 100%; }
 .tags { margin-top: 12px; }
 .alongside { grid-column: 1 / -1; padding-top: 32px; }
 .alongside h2 { margin: 0; font-size: clamp(1.8rem, 3.5vw, 2.6rem); line-height: 1.05; }
@@ -306,7 +304,6 @@ label.choice { cursor: pointer; }
   .units li { grid-template-columns: 72px 1fr auto; }
   .units li > .link { grid-column: 2; justify-self: start; }
   .placed { flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px !important; }
-  .buy-now { display: none; }
 }
 .line-thumb.mockup:not(.plain) { padding: 0; }
 .skip { position: absolute; left: 12px; top: -80px; z-index: 20; padding: 12px 18px; border-radius: var(--radius); background: var(--brand); color: #fff; font-weight: 700; }
@@ -380,7 +377,6 @@ h1, h2 { text-wrap: balance; }
   .wrap { padding-inline: 18px; }
   .grid:has(> :nth-child(3):last-child) > :last-child { grid-column: 1 / -1; }
   .grid:has(> :nth-child(3):last-child) > :last-child .thumb { aspect-ratio: 3 / 2; }
-  .buy .buy-btn { flex-basis: 110px; padding-inline: 12px; }
   .promises { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 14px; }
   .promises li { align-items: flex-start; gap: 10px; }
   .footer-about, .footer-track { grid-column: 1 / -1; }

@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCart } from "@/components/CartProvider";
-import { alongside, bySize, percentOff, rupees, storeApi } from "@/lib/store";
+import { alongside, bySize, percentOff, rupees, storeApi, whatsappLink } from "@/lib/store";
 import type { Product, ProductSummary, SizeChart, Style } from "@/lib/types";
 import ProductCard from "@/components/ProductCard";
 import ProductStage from "@/components/ProductStage";
 import Ruled from "@/components/Ruled";
 import QtyStepper from "@/components/QtyStepper";
 import Icon from "./Icon";
+import WhatsAppMark from "./WhatsAppMark";
 import WishButton from "@/components/WishButton";
 import SizeChartDiagram, { productKind } from "@/components/SizeChartDiagram";
 
@@ -29,9 +30,9 @@ const firstChoice = (p: Product) => {
   return { styleId: style?.productStyleId ?? null, colourId: (style?.colours.find((c) => c.styleColourId === p.defaultStyleColourId) || style?.colours[0])?.styleColourId ?? null };
 };
 
-export default function ProductView({ start }: { start: Product }) {
+export default function ProductView({ start, whatsapp }: { start: Product; whatsapp: string | null }) {
   const id = start.listingId;
-  const { add } = useCart();
+  const { items, add, setQty: setCartQty } = useCart();
   const router = useRouter();
   const [pageUrl, setPageUrl] = useState("");
   useEffect(() => setPageUrl(window.location.href), [id]);
@@ -79,17 +80,26 @@ export default function ProductView({ start }: { start: Product }) {
     setSize(null);
   };
 
+  const needSize = () => {
+    setAskSize(true);
+    sizes.current?.scrollIntoView({ block: "center" });
+  };
   const addToCart = () => {
-    if (!sku) {
-      setAskSize(true);
-      sizes.current?.scrollIntoView({ block: "center" });
-      return false;
-    }
+    if (!sku) return needSize();
     add({ skuId: sku.skuId, listingId: product.listingId, title: product.title, productType: product.productType.name, style: style.name, colour: colour?.name, size: sku.size, price: sku.price, image: product.image, photo: colour?.image || style.image, printBox: style.printBox, qty });
     setAdded(true);
     setTimeout(() => setAdded(false), 2500);
-    return true;
   };
+  // Straight to checkout. Coming back and pressing it again must not order twice as many.
+  const quickCheckout = () => {
+    if (!sku) return needSize();
+    const line = items.find((i) => i.listingId === product.listingId && i.skuId === sku.skuId);
+    if (line) setCartQty(line, qty);
+    else addToCart();
+    router.push("/checkout");
+  };
+  const options = [product.styles.length > 1 && style.name, colour?.name, size].filter(Boolean).join(", ");
+  const question = `Hi Shunya, I'd like to know more about the ${product.title} ${product.productType.name}${options ? ` (${options})` : ""}. ${pageUrl}`.trim();
   const { sameDesign, similar } = alongside(others, product);
   const siblings = others.filter((p) => p.productType.slug === product.productType.slug && p.image).slice(0, 5);
 
@@ -104,7 +114,7 @@ export default function ProductView({ start }: { start: Product }) {
     }
   };
 
-  const buyLabel = soldOut ? "Out of stock" : added ? "Added to cart" : "Add to cart";
+  const buyLabel = soldOut ? "Out of stock" : added ? "Added to Bag" : "Add to Bag";
 
   return (
     <div className="product">
@@ -169,12 +179,13 @@ export default function ProductView({ start }: { start: Product }) {
 
         <div className="buy">
           <QtyStepper value={qty} onChange={setQty} label="Quantity" />
-          <button type="button" className="btn buy-btn" disabled={soldOut} onClick={addToCart}>{buyLabel}</button>
           <WishButton listingId={product.listingId} title={product.title} className="wish-inline" />
-          {!soldOut && <button type="button" className="btn btn-quiet buy-now" onClick={() => addToCart() && router.push("/checkout")}>Buy now</button>}
+          {!soldOut && <button type="button" className="btn buy-way" onClick={quickCheckout}><Icon name="round-check" size={34} />Quick Checkout</button>}
+          <button type="button" className="btn btn-quiet buy-way buy-btn" disabled={soldOut} onClick={addToCart}><Icon name="round-bag" size={34} />{buyLabel}</button>
+          {whatsapp && <a className="btn btn-quiet buy-way buy-ask" href={whatsappLink(whatsapp, question)} target="_blank" rel="noopener noreferrer"><WhatsAppMark />Enquire on WhatsApp</a>}
         </div>
-        <p className="small ok" role="status">{added && <>Added to cart. <Link href="/cart">View cart</Link></>}</p>
-        <div className="form-links"><button type="button" className="link small" onClick={share}>Share this product</button> <a className="link small" href={`https://wa.me/?text=${encodeURIComponent(`${product.title}, ${product.productType.name} ${pageUrl}`)}`} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a> <span className="small muted" role="status">{shared}</span></div>
+        <p className="small ok" role="status">{added && <>Added to your bag. <Link href="/cart">View cart</Link></>}</p>
+        <div className="form-links"><button type="button" className="link small" onClick={share}>Share this product</button> <a className="link small" href={`https://wa.me/?text=${encodeURIComponent(`${product.title}, ${product.productType.name} ${pageUrl}`)}`} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a> <span className="small muted" role="status">{shared}</span></div>
 
         <ul className="assured">
           <li><Icon name="round-layers" size={48} />Printed after you order</li>
@@ -193,7 +204,7 @@ export default function ProductView({ start }: { start: Product }) {
 
       <div className="buy-bar">
         <strong>{rupees(shown.price * qty)}</strong>
-        <button type="button" className="btn" disabled={soldOut} onClick={addToCart}>{buyLabel}</button>
+        <button type="button" className="btn" disabled={soldOut} onClick={addToCart}><Icon name="round-bag" size={30} />{buyLabel}</button>
       </div>
     </div>
   );

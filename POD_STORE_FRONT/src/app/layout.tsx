@@ -9,6 +9,7 @@ import Icon from "@/components/Icon";
 import PageTracker from "@/components/PageTracker";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import FloatingButtons from "@/components/FloatingButtons";
 import { loadSite, loadTypes } from "@/lib/server";
 import "./globals.css";
 import "./classic.css";
@@ -44,6 +45,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <Header site={site} types={types} />
             <main id="content" className="wrap main">{children}</main>
             <Footer site={site} />
+            <FloatingButtons whatsapp={site.whatsapp} />
           </WishlistProvider>
         </CartProvider>
         </AccountProvider>

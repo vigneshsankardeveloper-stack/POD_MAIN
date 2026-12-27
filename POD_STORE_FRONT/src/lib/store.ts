@@ -76,3 +76,6 @@ export const CATEGORIES = [
   { value: "accessories", label: "Accessories", icon: "gift" },
   { value: "prints", label: "Prints", icon: "gallery" },
 ] as const;
+
+/** Opens a WhatsApp chat with the shop, with the message ready to send. */
+export const whatsappLink = (number: string, message: string) => `https://wa.me/${number}?text=${encodeURIComponent(message)}`;

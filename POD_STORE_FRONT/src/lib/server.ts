@@ -14,7 +14,7 @@ export async function serverApi<T>(path: string): Promise<T> {
   return (await res.json()).data;
 }
 
-const EMPTY: Site = { announcement: null, nav: [], pages: [], hasFaqs: false, hasCollections: false, freeShippingFrom: null, returnDays: 0, cod: false, maintenance: false };
+const EMPTY: Site = { announcement: null, nav: [], pages: [], hasFaqs: false, hasCollections: false, freeShippingFrom: null, returnDays: 0, cod: false, whatsapp: null, maintenance: false };
 /** Header and footer content. The shop still opens without it. */
 export const loadSite = () => serverApi<Site>("/site").catch((error) => { console.error(error); return EMPTY; });
 

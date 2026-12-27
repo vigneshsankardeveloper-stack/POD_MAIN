@@ -94,6 +94,7 @@ router.get("/site", handle(async (req) => {
       freeShippingFrom: freeRules.length ? Math.min(...freeRules.map((r: any) => Number(r.minOrder))) : null,
       returnDays: Number(settings.get("returns.windowDays")),
       cod: Boolean(settings.get("cod.enabled")),
+      whatsapp: String(settings.get("store.whatsappNumber") || "") || null,
       maintenance: Boolean(settings.get("store.maintenanceMode")),
     },
   };

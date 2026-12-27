@@ -124,6 +124,8 @@ export interface Site {
   freeShippingFrom: number | null;
   returnDays: number;
   cod: boolean;
+  /** digits with the country code; null hides the chat button */
+  whatsapp: string | null;
   maintenance: boolean;
 }
 export interface ContentPage { slug: string; title: string; body: string | null; seoTitle: string | null; seoDescription: string | null }

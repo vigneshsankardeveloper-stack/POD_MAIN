@@ -494,6 +494,31 @@ h1, h2, .brand, .collection-text strong { font-weight: 600; letter-spacing: -0.0
 .placer-set button { min-height: 44px; padding: 0 16px; border: 1px solid var(--field); border-radius: 999px; background: #fff; color: inherit; font-weight: 500; }
 .placer-set button:hover { border-color: var(--rose); }
 
+/* The ways to buy on a product page. On phones Add to Bag is in the bar at the bottom. */
+.buy { align-items: center; }
+.buy .buy-way { flex: 1 0 100%; min-height: 56px; padding-block: 8px; font-size: 1.0625rem; }
+.buy .buy-ask { color: #14733a; box-shadow: inset 0 0 0 1px #1fa855; }
+.buy .buy-ask:hover { background: #eefaf2; }
+.buy .buy-ask svg { color: #1fa855; }
+@media (min-width: 761px) { .buy .buy-btn, .buy .buy-ask { flex: 1 1 220px; padding-inline: 16px; white-space: nowrap; } }
+
+/* WhatsApp chat, with back to top under it. They sit above the bars some pages keep at the bottom. */
+.floats { --float: 60px; position: fixed; z-index: 6; right: max(20px, env(safe-area-inset-right)); bottom: calc(24px + env(safe-area-inset-bottom)); display: grid; gap: 12px; pointer-events: none; }
+.floats > * { display: grid; justify-items: center; align-content: center; width: var(--float); height: var(--float); padding: 0; border: 1px solid #f0c9c6; border-radius: 50%; background: #fffdfb; box-shadow: 0 14px 30px -14px rgb(107 31 53 / 0.5); pointer-events: auto; transition: opacity 0.3s, transform 0.3s, visibility 0.3s, border-color 0.2s; }
+.float-chat { color: #1fa855; transform: translateY(calc(var(--float) + 12px)); }
+.floats.scrolled .float-chat { transform: none; }
+.float-chat svg { width: 54%; height: auto; transition: transform 0.25s; }
+.float-chat:hover { border-color: #1fa855; }
+.float-chat:hover svg { transform: scale(1.1); }
+.float-top { color: var(--rose); opacity: 0; visibility: hidden; transform: translateY(16px); }
+.floats.scrolled .float-top { opacity: 1; visibility: visible; transform: none; }
+.float-top svg { margin-bottom: -3px; transition: transform 0.25s; }
+.float-top img { width: 56%; height: auto; }
+.float-top:hover { border-color: var(--rose); }
+.float-top:hover svg { transform: translateY(-3px); }
+body:has(.make-bar) .floats { bottom: calc(112px + env(safe-area-inset-bottom)); }
+@media (prefers-reduced-motion: reduce) { .floats > *, .floats svg { transition: none; } }
+
 /* Our Story */
 .saga-hero { position: relative; isolation: isolate; display: grid; align-items: center; min-height: clamp(520px, 43vw, 680px); overflow: hidden; border-radius: 36px; background: radial-gradient(48% 70% at 74% 50%, #fff6f1, transparent), linear-gradient(130deg, #fdeae5, #f4c0c7); }
 .saga-words { max-width: 52%; padding: 48px clamp(28px, 5vw, 76px); }
@@ -587,6 +612,8 @@ h1, h2, .brand, .collection-text strong { font-weight: 600; letter-spacing: -0.0
   .make-head .mockup { width: 72px; }
   .make-picks { padding-left: 14px; padding-right: 14px; }
   .placer { padding: 14px; }
+  .floats { --float: 52px; right: 14px; bottom: calc(16px + env(safe-area-inset-bottom)); }
+  body:has(.buy-bar) .floats, body:has(.make-bar) .floats { bottom: calc(92px + env(safe-area-inset-bottom)); }
   .make-bar { bottom: 10px; gap: 12px; padding: 10px 10px 10px 22px; }
   .make-bar strong { font-size: 1.0625rem; }
   .make-bar .btn { min-width: 0; padding-inline: 22px; }

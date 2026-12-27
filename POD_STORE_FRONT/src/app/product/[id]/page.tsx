@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import ProductView from "@/components/ProductView";
-import { serverApi } from "@/lib/server";
+import { loadSite, serverApi } from "@/lib/server";
 import type { Product } from "@/lib/types";
 
 type Props = { params: Promise<{ id: string }> };
@@ -13,7 +13,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function ProductPage(props: Props) {
-  const product = await load(props);
+  const [product, { whatsapp }] = await Promise.all([load(props), loadSite()]);
   const prices = product.styles.flatMap((s) => s.skus.map((k) => k.price / 100));
   const site = process.env.SITE_URL || "http://localhost:3011";
   // What search engines show beside the result
@@ -24,7 +24,7 @@ export default async function ProductPage(props: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />
-      <ProductView key={product.listingId} start={product} />
+      <ProductView key={product.listingId} start={product} whatsapp={whatsapp} />
     </>
   );
 }

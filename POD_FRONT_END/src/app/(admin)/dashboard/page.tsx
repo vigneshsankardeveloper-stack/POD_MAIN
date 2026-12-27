@@ -39,8 +39,8 @@ function Trend({ value }: { value: number | null }) {
 }
 
 // The link at the right of a card's title: opens the page with the details.
-const More = ({ href, label }: { href: string; label: string }) => (
-  <Link href={href} className="dash-more-link">{label}<Icon name="chevronRight" size={15} strokeWidth={2} /></Link>
+const More = ({ href, label, arrowOnly }: { href: string; label: string; arrowOnly?: boolean }) => (
+  <Link href={href} className="dash-more-link" aria-label={arrowOnly ? label : undefined} title={arrowOnly ? label : undefined}>{!arrowOnly && label}<Icon name="chevronRight" size={15} strokeWidth={2} /></Link>
 );
 
 // Smooth line through the points (Catmull-Rom turned into cubic curves), kept between the top and the base line.
@@ -124,7 +124,7 @@ function StockBars({ rows }: { rows: Row[] }) {
       {rows.map((r) => {
         const total = r.in_stock + r.low + r.out;
         return (
-          <div key={r.name} title={`${r.name}: ${r.in_stock} in stock, ${r.low} low, ${r.out} out`}>
+          <div key={r.name} className={total === most ? "top" : undefined} title={`${r.name}: ${r.in_stock} in stock, ${r.low} low, ${r.out} out`}>
             <b>{total}</b>
             <span style={{ height: `${Math.max((total / most) * 100, 6)}%` }}>
               {r.out > 0 && <i className="out" style={{ flexGrow: r.out }} />}
@@ -167,10 +167,10 @@ export default function DashboardPage() {
   const before = data?.before;
   const kpis = now && before
     ? [
-        { label: "Revenue", value: wholeRupees(now.revenue), was: rupees(before.revenue), trend: change(now.revenue, before.revenue), href: "/orders" },
+        { label: "Total Sales", value: wholeRupees(now.revenue), was: rupees(before.revenue), trend: change(now.revenue, before.revenue), href: "/orders" },
         { label: "Orders", value: Number(now.orders).toLocaleString("en-IN"), was: Number(before.orders).toLocaleString("en-IN"), trend: change(now.orders, before.orders), href: "/orders" },
-        { label: "Average order", value: wholeRupees(now.aov), was: rupees(before.aov), trend: change(now.aov, before.aov), href: "/orders" },
-        { label: "Production backlog", value: `${now.productionBacklog} units`, was: "now", trend: null, href: "/fulfilment", live: true },
+        { label: "Average Order", value: wholeRupees(now.aov), was: rupees(before.aov), trend: change(now.aov, before.aov), href: "/orders" },
+        { label: "Production Backlog", value: `${now.productionBacklog} units`, was: "now", trend: null, href: "/fulfilment", live: true },
       ]
     : [];
   const designUnits = (now?.topDesigns || []).reduce((s: number, d: Row) => s + d.units, 0);
@@ -185,31 +185,29 @@ export default function DashboardPage() {
 
   return (
     <section className="dash">
-      <header className="dash-head">
-        <div className="dash-hello">
-          <Avatar name={user.name} photoKey={user.photoKey} className="avatar dash-avatar" />
-          <div>
-            <h1>Welcome back, {user.name}!</h1>
-            <p className="muted">Sales and work in progress for the chosen dates.</p>
-          </div>
-        </div>
-        <div className="dash-periods" role="group" aria-label="Dates">
-          {PERIODS.map((p) => (
-            <button key={p.key} type="button" className={period === p.key ? "on" : undefined} aria-pressed={period === p.key} onClick={() => setPeriod(p.key)}>
-              {p.label}
-            </button>
-          ))}
-        </div>
-      </header>
-      {error && <div className="alert alert-error">{error}</div>}
-      {!data && !error && <div className="page-loading"><Loader size={56} /></div>}
-      {now && (
-        <>
-          <div className="dash-wrap">
-            <div className="dash-board">
+      <div className="dash-wrap">
+        <div className="dash-board">
+          <header className="dash-head">
+            <div className="dash-hello">
+              <Avatar name={user.name} photoKey={user.photoKey} className="avatar dash-avatar" />
+              <div>
+                <h1>Welcome back, {user.name}!</h1>
+                <p className="muted">Sales and work in progress for the chosen dates.</p>
+              </div>
+            </div>
+            <div className="dash-periods" role="group" aria-label="Dates">
+              {PERIODS.map((p) => (
+                <button key={p.key} type="button" className={period === p.key ? "on" : undefined} aria-pressed={period === p.key} onClick={() => setPeriod(p.key)}>
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </header>
+          {now && (
+            <>
               <div className="dash-kpis">
-                {kpis.map((k, i) => (
-                  <Link key={k.label} href={k.href} className={`dash-kpi${i === 0 ? " lit" : ""}`} title={k.live ? undefined : `Last period: ${k.was}`}>
+                {kpis.map((k) => (
+                  <Link key={k.label} href={k.href} className="dash-kpi" title={k.live ? undefined : `Last period: ${k.was}`}>
                     <h2>{k.label}</h2>
                     <strong>{k.value}</strong>
                     {k.live ? <small>To print or pack</small> : <Trend value={k.trend} />}
@@ -218,7 +216,7 @@ export default function DashboardPage() {
               </div>
 
               <article className="dash-card dash-best">
-                <header><h2>Best-selling products</h2><More href="/catalog/products" label="Products" /></header>
+                <header><h2>Best-Selling Products</h2><More href="/catalog/products" label="Products" /></header>
                 {best.length ? (
                   <ul style={{ gridTemplateColumns: `repeat(${Math.max(best.length, 3)}, minmax(0, 1fr))` }}>
                     {best.map((b) => (
@@ -234,7 +232,7 @@ export default function DashboardPage() {
               </article>
 
               <article className="dash-card dash-people">
-                <header><h2>Customers</h2><More href="/customers" label="All" /></header>
+                <header><h2>Customer Insights</h2><More href="/customers" label="All" /></header>
                 <h3>Payment methods</h3>
                 <dl className="dash-shares">
                   {methods.map((r) => {
@@ -251,6 +249,7 @@ export default function DashboardPage() {
                   <svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true">
                     <circle cx="24" cy="24" r="20" />
                     <circle cx="24" cy="24" r="20" pathLength="100" strokeDasharray={`${Math.round((now.repeatRateBp || 0) / 100)} 100`} className="on" />
+                    {now.repeatRateBp !== null && <text x="24" y="28">{Math.round(now.repeatRateBp / 100)}%</text>}
                   </svg>
                 </div>
                 <h3>Top locations</h3>
@@ -262,22 +261,23 @@ export default function DashboardPage() {
               <div className="dash-lower">
                 <article className="dash-card dash-sales">
                   <header>
-                    <h2>{measure === "money" ? "Revenue by day" : "Orders by day"}</h2>
+                    <h2>Order Overview</h2>
                     <div className="dash-legend" role="group" aria-label="Show">
-                      <button type="button" className={measure === "money" ? "on" : undefined} aria-pressed={measure === "money"} onClick={() => setMeasure("money")}>Revenue</button>
+                      <button type="button" className={measure === "money" ? "on" : undefined} aria-pressed={measure === "money"} onClick={() => setMeasure("money")}>Sales</button>
                       <button type="button" className={measure === "value" ? "on" : undefined} aria-pressed={measure === "value"} onClick={() => setMeasure("value")}>Orders</button>
                     </div>
                   </header>
+                  <p className="dash-sub">{measure === "money" ? "Sales" : "Orders"} by day</p>
                   {byDay.length ? <SalesChart rows={byDay} measure={measure} /> : <p className="muted">No orders in these dates.</p>}
                 </article>
 
                 {data!.orders && (
                   <article className="dash-card dash-orders">
-                    <header><h2>Recent orders</h2><More href="/orders" label="View all" /></header>
+                    <header><h2>Recent Orders</h2><More href="/orders" label="View all" /></header>
                     {data!.orders.length ? (
                       <div className="dash-table-wrap">
                         <table className="dash-table">
-                          <thead><tr><th>Customer</th><th>Product</th><th>Status</th></tr></thead>
+                          <thead><tr><th>Customer</th><th>Product</th><th>Status</th><th aria-label="Open" /></tr></thead>
                           <tbody>
                             {data!.orders.map((o: Row) => {
                               const name = o.customer?.name || o.customer?.phone || "—";
@@ -289,11 +289,12 @@ export default function DashboardPage() {
                                       <ProductPicture picture={o.firstItem} className="small" />
                                       <span>
                                         <b>{o.firstItem ? `${o.firstItem.title} ${o.firstItem.variant?.productType || ""}` : o.number}{o.units > 1 ? ` +${o.units - 1}` : ""}</b>
-                                        <small>{o.number} · {rupees(o.grandTotal)}</small>
+                                        <small title={o.number}>{rupees(o.grandTotal)} total</small>
                                       </span>
                                     </Link>
                                   </td>
                                   <td><span className={`dash-status s-${String(o.derivedStatus || "").split(/[_:]/)[0]}`}>{words(o.derivedStatus)}</span></td>
+                                  <td className="dash-go"><Link href={`/orders/${o.orderId}`} aria-label={`Open order ${o.number}`}><Icon name="chevronRight" size={16} strokeWidth={2} /></Link></td>
                                 </tr>
                               );
                             })}
@@ -306,16 +307,21 @@ export default function DashboardPage() {
               </div>
 
               <article className="dash-card dash-stock">
-                <header><h2>Stock</h2><More href="/catalog/stock" label="Open" /></header>
+                <header><h2>Inventory Snapshot</h2><More href="/catalog/stock" label="Open stock" arrowOnly /></header>
                 <p>{lowStock || now.stockOuts ? `${lowStock} running low, ${now.stockOuts} out of stock` : "Every option is in stock"}</p>
                 {now.stock?.length ? <StockBars rows={now.stock} /> : <p className="muted">No products yet.</p>}
                 <ul className="dash-key"><li>In stock</li><li className="low">Low</li><li className="out">Out</li></ul>
               </article>
-            </div>
+            </>
+          )}
+        </div>
+        {error && <div className="alert alert-error">{error}</div>}
+        {!data && !error && <div className="page-loading"><Loader size={56} /></div>}
 
+          {now && (
             <div className="dash-more">
               <article className="dash-card dash-tops">
-                <header><h2>Top designs</h2><More href="/catalog/designs" label="Designs" /></header>
+                <header><h2>Top Designs</h2><More href="/catalog/designs" label="Designs" /></header>
                 {now.topDesigns?.length ? (
                   <ul>
                     {now.topDesigns.map((d: Row) => (
@@ -330,7 +336,7 @@ export default function DashboardPage() {
               </article>
 
               <article className="dash-card dash-list-card">
-                <header><h2>Top product types</h2></header>
+                <header><h2>Top Product Types</h2></header>
                 {now.topProducts?.length ? (
                   <table className="dash-table">
                     <thead><tr><th>Product</th><th>Units</th><th>Share</th></tr></thead>
@@ -357,11 +363,9 @@ export default function DashboardPage() {
                 </dl>
               </article>
             </div>
-          </div>
-
-          <InsightsPanel endpoint="/admin/dashboard-insights" storageKey="dashboard.insights" title="Charts" range={range} />
-        </>
-      )}
+          )}
+      </div>
+      {now && <InsightsPanel endpoint="/admin/dashboard-insights" storageKey="dashboard.insights" title="Charts" range={range} />}
     </section>
   );
 }

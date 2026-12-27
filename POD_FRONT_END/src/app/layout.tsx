@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { DM_Sans, Playfair_Display } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import "./admin-theme.css";
 import "./classic.css";
 
-// Brand fonts: Playfair Display for headings (the same as the store), DM Sans for everything else
+// Brand fonts: Playfair Display for headings (the same as the store), Inter for everything else
 // (body, tables, forms, buttons). Downloaded at build time and self-hosted.
 const serif = Playfair_Display({ subsets: ["latin"], variable: "--font-serif" });
-const sans = DM_Sans({ subsets: ["latin"], variable: "--font-sans" });
+const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
   title: "SHUNYA",

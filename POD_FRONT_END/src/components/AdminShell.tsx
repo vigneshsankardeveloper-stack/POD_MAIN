@@ -132,7 +132,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
       <aside className="sidebar">
         <div className="sidebar-top">
           <div className="brand">
-            <span className="brand-clip"><BrandLogo tone="cream" height={slim ? 21 : 32} /></span>
+            <span className="brand-clip"><BrandLogo tone="dark" height={slim ? 30 : 34} /></span>
           </div>
           {mobile && (
             <button type="button" className="nav-close" onClick={() => setMobileOpen(false)} aria-label="Close menu">

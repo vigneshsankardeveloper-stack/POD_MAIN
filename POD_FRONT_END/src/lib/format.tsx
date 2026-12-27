@@ -37,8 +37,11 @@ export const optionsOf = (codes: string[]): Option[] => codes.map((code) => ({ v
 export const filterOn = (key: string, label: string, codes: string[], getValue?: Filter["getValue"]): Filter => ({ key, label, options: optionsOf(codes), getValue: getValue || ((row: any) => String(row[key] ?? "")) });
 
 const GOOD = ["published", "paid", "delivered", "completed", "in_stock", "active", "processed", "qc_pass", "done", "approved", "closed", "exchanged", "captured", "sent"];
-// Status chip with the existing on/off styles.
+const WAITING = ["confirmed", "pending", "pending_payment", "in_production", "in_progress", "processing", "packed", "shipped", "requested", "partially_shipped", "scheduled", "draft"];
+const BAD = ["cancelled", "failed", "rejected", "rto", "returned", "qc_fail", "out_of_stock"];
+// Status chip: green when done, amber while under way, red when it went wrong, plain otherwise.
 export function StatusChip({ value }: { value?: string | null }) {
   if (!value) return "—";
-  return <span className={`status ${GOOD.includes(String(value).split("+")[0]) ? "on" : "off"}`}>{words(value)}</span>;
+  const code = String(value).split("+")[0];
+  return <span className={`status ${GOOD.includes(code) ? "on" : WAITING.includes(code) ? "wait" : BAD.includes(code) ? "bad" : "off"}`}>{words(value)}</span>;
 }

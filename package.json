@@ -1,0 +1,19 @@
+{
+  "name": "pod-main",
+  "private": true,
+  "description": "Shunya: server, admin and store in one repository",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "setup": "node scripts/all.mjs setup",
+    "dev": "node scripts/all.mjs dev",
+    "start": "node scripts/all.mjs start",
+    "build": "node scripts/all.mjs build",
+    "typecheck": "node scripts/all.mjs typecheck",
+    "test": "node scripts/all.mjs test",
+    "versions": "node scripts/versions.mjs",
+    "check": "npm run versions && npm run typecheck && npm test && npm run build",
+    "server": "npm --prefix POD_BACK_END run dev",
+    "admin": "npm --prefix POD_FRONT_END run dev",
+    "store": "npm --prefix POD_STORE_FRONT run dev"
+  }
+}

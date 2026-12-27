@@ -16,12 +16,11 @@ const ROLES = [
   { roleCode: "ADMIN", roleName: "Admin" },
 ];
 
-// adminAccess: what the ADMIN role gets (null = no access). SUPER_ADMIN gets everything.
+// SUPER_ADMIN only. The other roles get their pages from seed-pod.ts.
 const MENUS = [
-  { menuName: "Home", route: "/home", icon: "home", sortOrder: 1, adminAccess: { isReadable: true, isWritable: false, isDeletable: false } },
-  { menuName: "User Management", route: "/user-management", icon: "users", sortOrder: 2, adminAccess: null },
-  { menuName: "Role Management", route: "/role-management", icon: "shield", sortOrder: 3, adminAccess: null },
-  { menuName: "Menu Management", route: "/menu-management", icon: "menu", sortOrder: 4, adminAccess: null },
+  { menuName: "User Management", route: "/user-management", icon: "users", sortOrder: 2 },
+  { menuName: "Role Management", route: "/role-management", icon: "shield", sortOrder: 3 },
+  { menuName: "Menu Management", route: "/menu-management", icon: "menu", sortOrder: 4 },
 ];
 
 const FULL_ACCESS = { isReadable: true, isWritable: true, isDeletable: true };
@@ -43,18 +42,12 @@ const run = async () => {
     roles[role.roleCode] = row;
   }
 
-  for (const { adminAccess, ...menu } of MENUS) {
+  for (const menu of MENUS) {
     const [row] = await Menu(sequelize).findOrCreate({ where: { route: menu.route }, defaults: menu });
     await MenuRoleAssociation(sequelize).findOrCreate({
       where: { menuId: row.menuId, roleId: roles.SUPER_ADMIN.roleId },
       defaults: FULL_ACCESS,
     });
-    if (adminAccess) {
-      await MenuRoleAssociation(sequelize).findOrCreate({
-        where: { menuId: row.menuId, roleId: roles.ADMIN.roleId },
-        defaults: adminAccess,
-      });
-    }
   }
 
   const [user, created] = await User(sequelize).findOrCreate({

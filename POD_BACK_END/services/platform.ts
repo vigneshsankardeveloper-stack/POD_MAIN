@@ -57,6 +57,7 @@ const SETTING_DEFAULTS: Record<string, any> = {
   "orders.prefix": "AS",
   "designs.defaultProductTypeIds": [],
   "store.maintenanceMode": false,
+  "store.whatsappNumber": "", // customers chat with the shop on this number; empty hides the button in the store
   "messaging.whatsappEnabled": false, // WhatsApp through Twilio (services/whatsapp.ts); off until the account is ready
 };
 
@@ -141,4 +142,14 @@ const listQuery = (req: Req) => ({
   limit: Math.min(Number(req.query.limit) || 100, 500),
 });
 
-export { HttpError, handle, need, toInt, SETTING_DEFAULTS, getSettings, nextNumber, formatNumber, writeAudit, writeSignInAudit, clientOf, plain, keyName, keyOf, listQuery };
+/** A WhatsApp number as wa.me needs it: country code and digits only. Ten digits are taken as Indian. "" stays empty, null is not a number. */
+const whatsappNumber = (raw: unknown): string | null => {
+  const text = String(raw ?? "").trim();
+  if (!text) return "";
+  if (!/^\+?[\d\s()-]+$/.test(text)) return null;
+  const digits = text.replace(/\D/g, "").replace(/^0+/, "");
+  const full = /^[6-9]\d{9}$/.test(digits) && !text.startsWith("+") ? `91${digits}` : digits;
+  return /^\d{11,15}$/.test(full) ? full : null;
+};
+
+export { whatsappNumber, HttpError, handle, need, toInt, SETTING_DEFAULTS, getSettings, nextNumber, formatNumber, writeAudit, writeSignInAudit, clientOf, plain, keyName, keyOf, listQuery };

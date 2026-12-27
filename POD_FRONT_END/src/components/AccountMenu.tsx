@@ -121,6 +121,7 @@ export default function AccountMenu({ user, onLogout, variant = "topbar" }: { us
       ) : (
         <button type="button" className="profile-btn" onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open} aria-label={`Account menu for ${user.name}`}>
           <Avatar name={user.name} photoKey={user.photoKey} className="avatar avatar-green" />
+          <Icon name="chevronDown" size={15} strokeWidth={2} />
         </button>
       )}
 

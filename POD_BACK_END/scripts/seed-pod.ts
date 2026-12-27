@@ -150,9 +150,6 @@ const run = async () => {
     return row;
   };
   for (const menu of MENUS) await upsertMenu(menu);
-  // Everyone sees Home.
-  const home = await Menu(sequelize).findOne({ where: { route: "/home", isRemoved: false } });
-  if (home) for (const { roleCode } of ROLES) await grant(home.menuId, roleCode, R);
   // The Admin Config group must be readable for the owner to reach Settings.
   const adminConfig = await Menu(sequelize).findOne({ where: { route: "/admin-config", isRemoved: false } });
   if (adminConfig) await grant(adminConfig.menuId, "STORE_OWNER", R);

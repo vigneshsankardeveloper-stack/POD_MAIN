@@ -6,6 +6,7 @@ import express from "express";
 import { Op } from "sequelize";
 import { authenticateToken, requireMenu } from "../../middlewares/verification";
 import { pod } from "../../models/pod";
+import { productCards } from "../store";
 import { handle } from "../../services/platform";
 import { grossMargin } from "../../services/money";
 
@@ -39,15 +40,34 @@ router.get("/dashboard", requireMenu("/dashboard", "read"), handle(async (req) =
   const byDay: Record<string, number> = {};
   const topDesigns: Record<string, number> = {};
   const topProducts: Record<string, number> = {};
+  const sold: Record<string, number> = {}; // listing id -> units
   orders.forEach((o) => {
     const day = o.placedAt.toISOString().slice(0, 10);
     byDay[day] = (byDay[day] || 0) + 1;
     o.items.filter((i: any) => SOLD.includes(i.status)).forEach((i: any) => {
       topDesigns[i.designTitleSnap] = (topDesigns[i.designTitleSnap] || 0) + 1;
       topProducts[i.variantSnap.productType] = (topProducts[i.variantSnap.productType] || 0) + 1;
+      sold[i.listingId] = (sold[i.listingId] || 0) + 1;
     });
   });
   const top = (map: Record<string, number>) => Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, units]) => ({ name, units }));
+  const best = Object.entries(sold).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const buyers = [...new Set(orders.map((o) => o.customerId).filter(Boolean))];
+  const [cards, newCustomers, history, skus] = await Promise.all([
+    best.length ? productCards(m, { ids: best.map(([id]) => id).join(",") }) : [],
+    m.Customer.count({ where: { createdAt: { [Op.between]: [from, to] } } }),
+    // Every paid order these buyers had placed by the end of the dates: two or more makes a repeat customer.
+    buyers.length ? m.Order.findAll({ where: { customerId: buyers, placedAt: { [Op.lte]: to }, paymentStatus: { [Op.in]: ["paid", "cod"] } }, attributes: ["customerId"], raw: true }) : [],
+    m.Sku.findAll({ where: { isRemoved: false, isActive: true }, attributes: ["stockStatus"], include: [{ model: m.ProductStyle, as: "style", required: true, where: { isRemoved: false }, attributes: ["productStyleId"], include: [{ model: m.ProductType, as: "productType", required: true, where: { isRemoved: false }, attributes: ["name"] }] }] }),
+  ]);
+  const bestSellers = best.map(([id, units]) => {
+    const card = cards.find((c) => c.listingId === Number(id)); // missing when the product is no longer on sale
+    return card && { listingId: card.listingId, title: card.title, productType: card.productType.name, price: card.price, units, mockupImage: card.mockupImage, baseImage: card.baseImage, printBox: card.printBox, image: card.image };
+  }).filter(Boolean);
+  const placed: Record<string, number> = {};
+  for (const o of history as any[]) placed[o.customerId] = (placed[o.customerId] || 0) + 1;
+  const stock: Record<string, { in_stock: number; low: number; out: number }> = {};
+  for (const s of skus as any[]) (stock[s.style.productType.name] ||= { in_stock: 0, low: 0, out: 0 })[s.stockStatus as "in_stock" | "low" | "out"] += 1;
   const [backlog, stockOuts, flagged, pendingReturns, pendingRefunds, rto] = await Promise.all([
     m.OrderItem.count({ where: { status: { [Op.in]: ["confirmed", "in_production", "packed"] } } }),
     m.Sku.count({ where: { stockStatus: "out", isRemoved: false } }),
@@ -67,6 +87,11 @@ router.get("/dashboard", requireMenu("/dashboard", "read"), handle(async (req) =
       ordersByDay: Object.entries(byDay).sort().map(([day, count]) => ({ day, count })),
       topDesigns: top(topDesigns),
       topProducts: top(topProducts),
+      bestSellers,
+      newCustomers,
+      buyers: buyers.length,
+      repeatRateBp: buyers.length ? Math.round((buyers.filter((id) => placed[id] > 1).length * 10000) / buyers.length) : null,
+      stock: Object.entries(stock).map(([name, s]) => ({ name, ...s })),
       productionBacklog: backlog,
       stockOuts,
       stockOutUnits: flagged,
@@ -202,7 +227,10 @@ router.get("/reports/:report", requireReport, handle(async (req, res) => {
     const designs = await m.Design.findAll({ where: { isRemoved: false }, include: [{ model: m.Listing, as: "listings", attributes: ["listingId"] }] });
     const stats = await m.ListingDailyStat.findAll({ where: { day: { [Op.between]: [from.toISOString().slice(0, 10), to.toISOString().slice(0, 10)] } }, raw: true });
     const items = await m.OrderItem.findAll({ where: { status: { [Op.in]: SOLD } }, include: [{ model: m.Order, as: "order", where: placed, attributes: [] }] });
-    const rows = designs.map((d) => {
+    // Every shopper's own design together, as one line.
+    const own = designs.filter((d) => d.status === "custom");
+    const groups: { title: string; status: string; listings: any[] }[] = [...designs.filter((d) => d.status !== "custom"), ...(own.length ? [{ title: "Customers' own designs", status: "custom", listings: own.flatMap((d) => d.listings) }] : [])];
+    const rows = groups.map((d) => {
       const listingIds = new Set(d.listings.map((l: any) => l.listingId));
       const s = stats.filter((x) => listingIds.has(x.listingId));
       const sold = items.filter((i) => listingIds.has(i.listingId));

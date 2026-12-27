@@ -4,8 +4,9 @@ import { Op, fn, col } from "sequelize";
 import { authenticateToken, requireMenu } from "../../middlewares/verification";
 import { pod } from "../../models/pod";
 import { adminCrud } from "../../utils/adminCrud";
-import { handle, need, writeAudit, plain, getSettings, SETTING_DEFAULTS } from "../../services/platform";
+import { handle, need, writeAudit, plain, getSettings, SETTING_DEFAULTS, whatsappNumber } from "../../services/platform";
 import { saveMedia } from "../../utils/mediaFiles";
+import { customerPhotos } from "../../utils/userPhotos";
 
 const router = express.Router();
 const slugOk = (s: any) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(String(s || ""));
@@ -82,11 +83,13 @@ router.post("/customers/:id/anonymise", authenticateToken(), requireMenu(CUSTOME
   const customer = await m.Customer.findOne({ where: { customerId: req.params.id, isRemoved: false } });
   need(customer, "Customer not found", 404);
   need(!customer.anonymisedAt, "Already anonymised");
+  const { photoKey } = customer;
   await req.sequelize.transaction(async (transaction) => {
-    await customer.update({ name: null, email: null, phone: `anon-${customer.customerId}`, anonymisedAt: new Date(), status: "blocked" }, { transaction });
+    await customer.update({ name: null, email: null, photoKey: null, phone: `anon-${customer.customerId}`, anonymisedAt: new Date(), status: "blocked" }, { transaction });
     await m.Address.update({ isRemoved: true }, { where: { customerId: customer.customerId }, transaction });
     await writeAudit(req, "anonymise", "Customer", customer.customerId, null, { anonymisedAt: new Date() }, transaction);
   });
+  customerPhotos.removePhoto(photoKey);
   return { message: "Customer data anonymised; orders kept for tax records" };
 }));
 
@@ -142,6 +145,7 @@ const saveSetting = async (req: any, key: string, raw: unknown) => {
   else if (Array.isArray(fallback)) { if (typeof value === "string") value = value.split(",").map((v) => v.trim()).filter(Boolean); need(Array.isArray(value), "Enter a list"); }
   else value = String(value ?? "");
   if (key === "tax.brandStateCode") need(/^\d{2}$/.test(value), "State code must be 2 digits");
+  if (key === "store.whatsappNumber") { value = whatsappNumber(value); need(value !== null, "Enter a WhatsApp number with its country code, e.g. 91 and ten digits, or leave it empty"); }
   const existing = await m.Setting.findOne({ where: { key } });
   const before = existing ? existing.value : fallback;
   if (existing) await existing.update({ value, updatedBy: req.user.userId });

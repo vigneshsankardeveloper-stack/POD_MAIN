@@ -1,5 +1,6 @@
 // Orders: quote, COD risk, per-unit order creation, payment, unit transitions, cancellation.
 // Rules: doc 03 F-30..F-36, F-40, F-45; doc 05 §5.4, §5.4a; doc 04 §4.5, §4.5b.
+import type { Place } from "./artwork";
 import type { Settings } from "./platform";
 import type { Sequelize, Transaction } from "sequelize";
 import type { Actor } from "../types";
@@ -29,7 +30,11 @@ export interface PricedUnit extends CartUnit {
   hsn: string | null;
   gstRateBp: number;
   placementId: number | null;
+  /** where the shopper put their own picture; saved as a placement when the order is made */
+  place: (Place & { productStyleId: number; view: string }) | null;
   printSpecId: number | null;
+  /** the artwork as it was when ordered, so changing the design later does not change this print */
+  printFileKey: string | null;
   discountAllocated?: number;
   netPaid?: number;
   taxableValue?: number;
@@ -52,9 +57,13 @@ const priceUnits = async (sequelize: Sequelize, lines: OrderLine[], transaction?
       transaction,
     });
     need(listing, `Listing ${line.listingId} not found`, 404);
-    need(listing.enabled && listing.design.status === "published", `${listing.design.title} is not on sale`);
+    const own = listing.design.status === "custom" && !listing.design.isRemoved && line.own === listing.design.slug;
+    need(listing.enabled && (listing.design.status === "published" || own), `${listing.design.title} is not on sale`);
     const sku = await m.Sku.findOne({ where: { skuId: line.skuId, isRemoved: false, isActive: true }, include: [{ model: m.ProductStyle, as: "style" }, { model: m.StyleColour, as: "colour" }], transaction });
     need(sku && sku.style.productTypeId === listing.productTypeId, `SKU ${line.skuId} does not belong to this listing's product`);
+    // Only the sub types this listing sells; none chosen means all of them.
+    const styleIds = typeof listing.productStyleIds === "string" ? JSON.parse(listing.productStyleIds) : listing.productStyleIds;
+    need(!styleIds?.length || styleIds.map(Number).includes(sku.productStyleId), `${sku.style.name} is not offered for this design`);
     need(sku.stockStatus !== "out", `${sku.skuCode} is out of stock`);
     const allowedColours = await m.ListingColour.findAll({ where: { listingId: listing.listingId }, raw: true, transaction });
     need(!allowedColours.length || allowedColours.some((c) => c.styleColourId === sku.styleColourId), `${sku.colour.name} is not offered for this design`);
@@ -62,6 +71,9 @@ const priceUnits = async (sequelize: Sequelize, lines: OrderLine[], transaction?
     const { price, mrp } = resolvePrice({ override, style: sku.style, sku });
     const placement = await m.Placement.findOne({ where: { listingId: listing.listingId, productStyleId: sku.productStyleId, isCurrent: true }, order: [["view", "ASC"]], raw: true, transaction });
     const printSpec = await m.PrintSpec.findOne({ where: { productStyleId: sku.productStyleId, isCurrent: true }, raw: true, transaction });
+    const views = own && line.place ? (await m.PrintArea.findAll({ where: { productStyleId: sku.productStyleId, isRemoved: false, isActive: true }, attributes: ["view"], raw: true, transaction })).map((a: any) => a.view) : [];
+    const view = !views.includes("front") && views.includes("wrap") ? "wrap" : "front"; // the same side the store shows
+    const artwork = listing.design.originalDesignAssetId ? await m.DesignAsset.findByPk(listing.design.originalDesignAssetId, { attributes: ["storageKey"], raw: true, transaction }) : null;
     const lineGroupId = crypto.randomUUID();
     for (let i = 0; i < qty; i++) {
       units.push({
@@ -82,7 +94,9 @@ const priceUnits = async (sequelize: Sequelize, lines: OrderLine[], transaction?
         hsn: listing.productType.hsn,
         gstRateBp: listing.productType.gstRateBp,
         placementId: placement?.placementId || null,
+        place: own && line.place ? { ...line.place, productStyleId: sku.productStyleId, view } : null,
         printSpecId: printSpec?.printSpecId || null,
+        printFileKey: artwork?.storageKey || null,
       });
     }
   }
@@ -114,7 +128,8 @@ const codRisk = async (sequelize: Sequelize, { phone, pincode, amount, customer 
 };
 
 // Prices a cart for a customer: units with discount + tax, totals, coupon result, COD decision.
-export interface OrderLine { listingId: number; skuId: number; qty: number }
+/** own: the secret key of a shopper's own design (services/artwork.ts) */
+export interface OrderLine { listingId: number; skuId: number; qty: number; own?: string | null; place?: Place | null }
 export interface Address {
   name: string;
   line1: string;
@@ -237,12 +252,22 @@ const createOrder = async (sequelize: Sequelize, input: any, actor: Actor) => {
       source: input.source || "admin",
     }, { transaction });
     if (decision) await decision.update({ orderId: order.orderId }, { transaction });
+    // The position belongs to this order only, so it never becomes the listing's current placement.
+    for (const u of q.units) {
+      if (!u.place) continue;
+      const first = q.units.find((o) => o.lineGroupId === u.lineGroupId)!;
+      if (first !== u) { u.placementId = first.placementId; continue; }
+      const { x, y, scale, productStyleId, view } = u.place;
+      const where = { listingId: u.listingId, productStyleId, view };
+      const last = await m.Placement.max<number, any>("version", { where, transaction });
+      u.placementId = (await m.Placement.create({ ...where, x, y, scale, rotation: 0, version: (last || 0) + 1, isCurrent: false }, { transaction })).placementId;
+    }
     const rows = await m.OrderItem.bulkCreate(q.units.map((u) => ({
       orderId: order.orderId, lineGroupId: u.lineGroupId, unitIndex: u.unitIndex, listingId: u.listingId, skuId: u.skuId,
       designTitleSnap: u.designTitleSnap, designSlugSnap: u.designSlugSnap, variantSnap: u.variantSnap, status: unitStatus,
       unitPrice: u.unitPrice, mrpSnapshot: u.mrpSnapshot, productionCostSnapshot: u.productionCostSnapshot,
       discountAllocated: u.discountAllocated, netPaid: u.netPaid, hsn: u.hsn, gstRateBp: u.gstRateBp,
-      taxableValue: u.taxableValue, cgst: u.cgst, sgst: u.sgst, igst: u.igst, placementId: u.placementId, printSpecId: u.printSpecId,
+      taxableValue: u.taxableValue, cgst: u.cgst, sgst: u.sgst, igst: u.igst, placementId: u.placementId, printSpecId: u.printSpecId, printFileKey: u.printFileKey,
     })), { transaction, returning: true });
     await m.OrderItemEvent.bulkCreate(rows.map((r) => ({ orderItemId: r.orderItemId, fromStatus: null, toStatus: unitStatus, actorType: actor.type, actorId: actor.id })), { transaction });
     if (method === "cod" && q.coupon) await m.CouponRedemption.create({ couponId: q.coupon.couponId, customerId: customer.customerId, orderId: order.orderId, discount: q.totals.discount }, { transaction });

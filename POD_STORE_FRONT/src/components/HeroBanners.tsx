@@ -1,47 +1,38 @@
 "use client";
 // Home hero: the active "home hero" banners from the admin (CMS → Banners) as a slider.
 // Mobile image on narrow screens, desktop image otherwise; each slide links to its Link when set.
-// Without banners it shows the plain heading.
+// Without banners (or when their images do not load) it shows the store's own hero.
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { storeApi } from "@/lib/store";
-import type { Banner } from "@/lib/types";
+import type { Banner, ProductSummary } from "@/lib/types";
+import HeroScene from "./HeroScene";
 
 const SLIDE_MS = 6000;
 
-export default function HeroBanners() {
-  const [banners, setBanners] = useState<Banner[] | null>(null);
+export default function HeroBanners({ rows, products }: { rows: Banner[]; products: ProductSummary[] }) {
+  const [banners, setBanners] = useState(rows);
+  const drop = (id: number) => { setIndex(0); setBanners((cur) => cur.filter((b) => b.bannerId !== id)); };
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    storeApi<Banner[]>("/banners?placement=home_hero").then(setBanners).catch(() => setBanners([]));
-  }, []);
-
-  useEffect(() => {
-    if (!banners || banners.length < 2 || paused) return;
+    if (banners.length < 2 || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setInterval(() => setIndex((i) => (i + 1) % banners.length), SLIDE_MS);
     return () => clearInterval(t);
   }, [banners, paused]);
 
-  if (!banners?.length) {
-    return (
-      <section className="hero">
-        <h1>Original designs, printed for you</h1>
-        <p>Every piece is made to order.</p>
-      </section>
-    );
-  }
+  if (!banners.length) return <HeroScene products={products} />;
 
   const go = (i: number) => setIndex((i + banners.length) % banners.length);
   return (
-    <section className="banners" aria-roledescription="carousel" aria-label="Featured" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <section className="banners" aria-roledescription="carousel" aria-label="Featured" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+      <h1 className="sr-only">Shunya: original art, printed on demand</h1>
       <div className="banners-track" style={{ transform: `translateX(-${index * 100}%)` }}>
         {banners.map((b, i) => {
           const picture = (
             <picture>
               {b.mobile && <source media="(max-width: 640px)" srcSet={b.mobile} />}
-              <img src={b.desktop || b.mobile || undefined} alt={b.title} loading={i === 0 ? "eager" : "lazy"} />
+              <img src={b.desktop || b.mobile || undefined} alt={b.title} loading={i === 0 ? "eager" : "lazy"} onError={() => drop(b.bannerId)} />
             </picture>
           );
           const external = b.link && /^https?:\/\//.test(b.link);

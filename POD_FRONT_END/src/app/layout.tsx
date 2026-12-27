@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Cormorant_Garamond, DM_Sans } from "next/font/google";
+import { Inter, Libre_Baskerville } from "next/font/google";
 import "./globals.css";
 import "./admin-theme.css";
+import "./classic.css";
 
-// Brand fonts: Cormorant Garamond for headings and the wordmark, DM Sans for everything else
+// Brand fonts: Libre Baskerville for headings (the letters of the logo, the same as the store), Inter for everything else
 // (body, tables, forms, buttons). Downloaded at build time and self-hosted.
-const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-serif" });
-const sans = DM_Sans({ subsets: ["latin"], variable: "--font-sans" });
+const serif = Libre_Baskerville({ subsets: ["latin"], variable: "--font-serif" });
+const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
   title: "SHUNYA",

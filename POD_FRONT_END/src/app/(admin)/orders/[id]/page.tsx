@@ -4,6 +4,7 @@ import type { Row } from "@/lib/types";
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Icon from "@/components/Icon";
+import PrintArt from "@/components/PrintArt";
 import FormField from "@/components/FormField";
 import Loader from "@/components/Loader";
 import { api } from "@/lib/api";
@@ -139,7 +140,7 @@ export default function OrderPage() {
                 <tr key={i.orderItemId}>
                   <td><input type="checkbox" checked={selected.includes(i.orderItemId)} onChange={() => toggle(i.orderItemId)} aria-label={`Select item ${i.orderItemId}`} /></td>
                   <td className="mono">{i.orderItemId}</td>
-                  <td>{i.designTitleSnap}</td>
+                  <td><PrintArt print={i.print} path={`/admin/order-items/${i.orderItemId}/artwork`} title={i.designTitleSnap} /></td>
                   <td>{[i.variantSnap?.productType, i.variantSnap?.style, i.variantSnap?.colour, i.variantSnap?.size].filter(Boolean).join(" · ")}</td>
                   <td className="align-right">{rupees(i.unitPrice)}</td>
                   <td className="align-right">{rupees(i.discountAllocated)}</td>

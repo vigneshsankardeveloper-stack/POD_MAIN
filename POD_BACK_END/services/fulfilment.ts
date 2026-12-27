@@ -374,7 +374,7 @@ const qcReturnItem = async (sequelize: Sequelize, returnId: number, returnItemId
         replacement = await m.OrderItem.create({
           ...item.get({ plain: true }), orderItemId: undefined, createdAt: undefined, updatedAt: undefined,
           skuId: sku.skuId, variantSnap: { ...item.variantSnap, size: sku.size, skuCode: sku.skuCode }, status: "confirmed",
-          exchangeOfOrderItemId: item.orderItemId, refundedAmount: 0, printFileKey: null, flag: null,
+          exchangeOfOrderItemId: item.orderItemId, refundedAmount: 0, flag: null,
         }, { transaction });
         await m.OrderItemEvent.create({ orderItemId: replacement.orderItemId, toStatus: "confirmed", actorType: actor.type, actorId: actor.id, reason: `exchange of item ${item.orderItemId}` }, { transaction });
         await ri.update({ qcResult: "pass", outcome: "exchange" }, { transaction });

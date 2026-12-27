@@ -1,6 +1,7 @@
 // Admin → Orders, Fulfilment & print jobs, Returns & refunds (doc 02 D6/D7/D8; doc 03 F-40..F-48).
-import express from "express";
+import express, { type Request, type Response } from "express";
 import { Op } from "sequelize";
+import sharp from "sharp";
 import { authenticateToken, requireMenu } from "../../middlewares/verification";
 import { pod, type PodModels } from "../../models/pod";
 import { actorOf, adminCrud } from "../../utils/adminCrud";
@@ -9,6 +10,8 @@ import * as orders from "../../services/orders";
 import * as ful from "../../services/fulfilment";
 import * as shipping from "../../services/shipping";
 import { grossMargin } from "../../services/money";
+import { orderItemPictures } from "../store";
+import { artFile, printDetails } from "../../services/artwork";
 
 const router = express.Router();
 router.use(authenticateToken());
@@ -20,6 +23,26 @@ const ids = (value: any) => (Array.isArray(value) ? value : [value]).map(Number)
 
 // The order's one sale shipment, for lists (return pickups and exchange parcels are left out).
 const saleShipment = (m: PodModels) => ({ model: m.Shipment, as: "shipments", where: { purpose: "sale" }, required: false, attributes: ["shipmentId", "status", "courier", "awb", "eta"] });
+
+// What the screens show about an item's artwork; the storage key stays on the server.
+const printView = (d: any) => (d ? { hasFile: Boolean(artFile(d.storageKey)), own: d.own, widthPx: d.widthPx, heightPx: d.heightPx, method: d.method, printMm: d.printMm, leftMm: d.leftMm, topMm: d.topMm, cut: d.cut, spot: d.spot } : null);
+// A small picture for the lists; ?download=1 saves the full file, named after the order.
+const sendArtwork = async (req: Request, res: Response, orderItemId: number) => {
+  const m = pod(req.sequelize);
+  const details = (await printDetails(m, [orderItemId])).get(orderItemId);
+  const file = artFile(details?.storageKey);
+  need(details && file, "Artwork file is missing", 404);
+  res.setHeader("Cache-Control", "private, max-age=300");
+  if (!req.query.download) {
+    res.setHeader("Content-Type", "image/webp");
+    res.end(await sharp(file as string, { limitInputPixels: 150e6 }).rotate().resize(200, 200, { fit: "inside" }).webp().toBuffer());
+    return;
+  }
+  const item = await m.OrderItem.findByPk(orderItemId, { attributes: ["orderItemId"], include: [{ model: m.Order, as: "order", attributes: ["number"] }] });
+  res.setHeader("Content-Type", details.mime);
+  res.setHeader("Content-Disposition", `attachment; filename="${item.order.number}-item-${orderItemId}.${String(file).split(".").pop()}"`);
+  await new Promise<void>((resolve, reject) => res.sendFile(file as string, (err) => (err ? reject(err) : resolve())));
+};
 
 // ---- Orders ----
 
@@ -34,13 +57,16 @@ router.get("/orders", requireMenu(ORDERS, "read"), handle(async (req) => {
   if (req.query.to) where.placedAt = { ...(where.placedAt || {}), [Op.lte]: new Date(`${req.query.to}T23:59:59`) };
   const rows = await m.Order.findAll({
     where,
-    include: [{ model: m.Customer, as: "customer", attributes: ["customerId", "name", "phone"] }, { model: m.OrderItem, as: "items", attributes: ["orderItemId", "status", "flag", "exchangeOfOrderItemId"] }, saleShipment(m)],
+    include: [{ model: m.Customer, as: "customer", attributes: ["customerId", "name", "phone"] }, { model: m.OrderItem, as: "items", attributes: ["orderItemId", "status", "flag", "exchangeOfOrderItemId", ...(req.query.pictures ? ["designTitleSnap", "variantSnap"] : [])] }, saleShipment(m)],
     order: [["orderId", "DESC"]],
     limit: Math.min(Number(req.query.limit) || 300, 1000),
   });
+  // ?pictures=1 (dashboard): each order's first item with its picture.
+  const pictures = req.query.pictures && rows.length <= 50 ? await orderItemPictures(m, rows.map((o) => o.items[0]?.orderItemId).filter(Boolean)) : null;
+  const firstItem = (o: any) => { const i = o.items[0]; return i ? { title: i.designTitleSnap, variant: i.variantSnap, ...pictures?.get(i.orderItemId) } : null; };
   return { data: rows.map((o) => {
     const [shipment = null] = o.shipments;
-    return { ...o.get({ plain: true }), units: o.items.length, flagged: o.items.some((i: any) => i.flag), items: undefined, shipments: undefined, shipment, shippingStatus: shipping.shippingStatusOf(o, o.items, shipment) };
+    return { ...o.get({ plain: true }), units: o.items.length, ...(pictures && { firstItem: firstItem(o) }), flagged: o.items.some((i: any) => i.flag), items: undefined, shipments: undefined, shipment, shippingStatus: shipping.shippingStatusOf(o, o.items, shipment) };
   }) };
 }));
 
@@ -63,7 +89,8 @@ router.get("/orders/:id", requireMenu(ORDERS, "read"), handle(async (req) => {
   });
   need(order, "Order not found", 404);
   const data = order.get({ plain: true });
-  data.items.forEach((i: any) => (i.grossMargin = grossMargin(i)));
+  const details = await printDetails(m, data.items.map((i: any) => i.orderItemId));
+  data.items.forEach((i: any) => { i.grossMargin = grossMargin(i); i.print = printView(details.get(i.orderItemId)); });
   data.shipmentAdvice = await ful.shipmentAdvice(req.sequelize, order.orderId);
   data.shipments.forEach((s: any) => Object.assign(s, { nextStatuses: shipping.nextStatusesOf(s), trackingUrl: shipping.trackingUrlOf(s.company?.trackingUrlTemplate, s.awb) }));
   const shipment = data.shipments.find((s: any) => s.purpose === "sale");
@@ -142,6 +169,8 @@ router.post("/orders/:id/returns", requireMenu(RETURNS, "write"), handle(async (
 
 router.get("/order-items/:id/exchange-options", requireMenu(RETURNS, "read"), handle(async (req) => ({ data: await ful.exchangeOptions(req.sequelize, req.params.id) })));
 
+router.get("/order-items/:id/artwork", requireMenu(ORDERS, "read"), handle(async (req, res) => sendArtwork(req, res, Number(req.params.id) || 0)));
+
 // Printable invoice / credit note data (PDF rendering is pending; the UI prints this view).
 router.get("/invoices/:id", requireMenu(ORDERS, "read"), handle(async (req) => {
   const m = pod(req.sequelize);
@@ -165,7 +194,17 @@ router.get("/print-jobs", requireMenu(FULFIL, "read"), handle(async (req) => {
     order: [["queuedAt", "ASC"]],
     limit: 1000,
   });
-  return { data: jobs };
+  const details = await printDetails(m, jobs.map((j) => j.orderItemId));
+  return { data: jobs.map((j) => ({ ...j.get({ plain: true }), print: printView(details.get(j.orderItemId)) })) };
+}));
+
+// The artwork of a job, full size. A print partner only gets their own jobs.
+router.get("/print-jobs/:id/artwork", requireMenu(FULFIL, "read"), handle(async (req, res) => {
+  const m = pod(req.sequelize);
+  const actor = await actorOf(req);
+  const job = await m.PrintJob.findOne({ where: { printJobId: req.params.id, ...(actor.printPartnerId ? { printPartnerId: actor.printPartnerId } : {}) }, attributes: ["printJobId", "orderItemId"] });
+  need(job, "Print job not found", 404);
+  return sendArtwork(req, res, job.orderItemId);
 }));
 
 router.put("/print-jobs/:id/status", requireMenu(FULFIL, "write"), handle(async (req) => {

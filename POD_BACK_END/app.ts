@@ -79,7 +79,7 @@ const initializeApp = async () => {
     startCronJobs(sequelize);
 
     const port = Number(process.env.PORT_NUMBER) || 5000;
-    app.listen(port, () => {
+    const server = app.listen(port, () => {
       const ipAddress =
         Object.values(os.networkInterfaces())
           .flat()
@@ -90,6 +90,10 @@ const initializeApp = async () => {
       console.log(`  Port       : ${port}`);
       console.log(`  URL        : http://${ipAddress}:${port}`);
     });
+    // Next keeps its connections to this server open and reuses them. Closing an idle one after Node's 5 seconds could hit
+    // a request already on its way (ECONNRESET, a 500 for the shopper), so keep them longer than any proxy in front does.
+    server.keepAliveTimeout = 65000;
+    server.headersTimeout = 66000;
   } catch (error) {
     console.error("Failed to start server:", error.message);
     process.exit(1);

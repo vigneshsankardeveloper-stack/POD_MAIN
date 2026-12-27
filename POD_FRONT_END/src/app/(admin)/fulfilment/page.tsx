@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import InsightsPanel from "@/components/InsightsPanel";
 import ListPage from "@/components/ListPage";
 import Icon from "@/components/Icon";
+import PrintArt from "@/components/PrintArt";
 import { api } from "@/lib/api";
 import { useSession } from "@/components/SessionProvider";
 import { useToast } from "@/components/ToastProvider";
@@ -165,7 +166,7 @@ export default function FulfilmentPage() {
       headerActions={switcher}
       rowActions={(row, reload) => (
         <>
-          {canEdit &&
+          {canEdit && row.orderItem?.status !== "cancelled" &&
             (NEXT_JOB[row.status] || []).map((to: any) => (
               <button key={to} type="button" className={`btn btn-sm btn-pill ${to === "qc_fail" ? "btn-danger" : "btn-outline"}`} disabled={busy === `j${row.printJobId}`} onClick={() => act(`j${row.printJobId}`, "Job updated", () => api(`/admin/print-jobs/${row.printJobId}/status`, { method: "PUT", body: { status: to } }), reload)}>
                 {words(to)}
@@ -175,12 +176,12 @@ export default function FulfilmentPage() {
       )}
       columns={[
         { key: "order", label: "Order", sortValue: (row) => row.orderItem?.order?.number, render: (row) => <span className="mono">{row.orderItem?.order?.number}</span> },
-        { key: "design", label: "Design", sortValue: (row) => row.orderItem?.designTitleSnap, render: (row) => row.orderItem?.designTitleSnap },
+        { key: "design", label: "Design", sortValue: (row) => row.orderItem?.designTitleSnap, render: (row) => <PrintArt print={row.print} path={`/admin/print-jobs/${row.printJobId}/artwork`} title={row.orderItem?.designTitleSnap} /> },
         { key: "variant", label: "Variant", sortable: false, render: (row) => { const v = row.orderItem?.variantSnap || {}; return [v.productType, v.style, v.colour, v.size].filter(Boolean).join(" · "); } },
         { key: "attempt", label: "Attempt" },
         { key: "partner", label: "Partner", sortValue: (row) => row.partner?.name, render: (row) => row.partner?.name || "—" },
         { key: "queuedAt", label: "Queued", render: (row) => when(row.queuedAt) },
-        { key: "status", label: "Status", render: (row) => <>{row.orderItem?.flag && <span className="badge">{words(row.orderItem.flag)}</span>} <StatusChip value={row.status} /></> },
+        { key: "status", label: "Status", render: (row) => <>{row.orderItem?.flag && <span className="badge">{words(row.orderItem.flag)}</span>} <StatusChip value={row.orderItem?.status === "cancelled" ? "cancelled" : row.status} /></> },
       ]}
     />
   );

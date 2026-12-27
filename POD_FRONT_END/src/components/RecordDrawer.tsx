@@ -291,7 +291,7 @@ export default function RecordDrawer({ config, record, rows = [], mode: initialM
                 {config.fields.map((f) => (
                   <div className="detail-item" key={f.key}>
                     <dt><Icon name={f.icon} size={15} strokeWidth={1.7} />{f.label}</dt>
-                    <dd>{f.type === "upload" ? (record[f.key] ? (f.viewPath ? <img src={`/api${f.viewPath(record[f.key])}`} alt={f.label} style={{ maxWidth: "100%", maxHeight: 160, borderRadius: 8 }} /> : "Uploaded") : "—") : (f.type === "select" ? optionsOf(f).find((o) => String(o.value) === String(record[f.key]))?.label : converterOf(f) ? converterOf(f)!.show(record[f.key]) : record[f.key]) || "—"}</dd>
+                    <dd style={f.type === "textarea" ? { whiteSpace: "pre-line", overflowWrap: "anywhere" } : undefined}>{f.type === "upload" ? (record[f.key] ? (f.viewPath ? <img src={`/api${f.viewPath(record[f.key])}`} alt={f.label} style={{ maxWidth: "100%", maxHeight: 160, borderRadius: 8 }} /> : "Uploaded") : "—") : (f.type === "select" ? optionsOf(f).find((o) => String(o.value) === String(record[f.key]))?.label : converterOf(f) ? converterOf(f)!.show(record[f.key]) : record[f.key]) || "—"}</dd>
                   </div>
                 ))}
                 {!config.hideStatus && (

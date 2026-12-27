@@ -13,7 +13,7 @@ export default function PieceCard({ product: p }: { product: ProductSummary }) {
   return (
     <article className="piece">
       <Link href={`/product/${p.listingId}`}>
-        <Mockup className="piece-photo" rendered={p.mockupImage} baseImage={p.baseImage} printBox={p.printBox} art={p.image} alt="" lazy />
+        <span className="piece-photo"><Mockup rendered={p.mockupImage} baseImage={p.baseImage} printBox={p.printBox} art={p.image} alt="" lazy /></span>
         <h3>{name}</h3>
         <p>
           {!p.inStock ? "Out of stock" : price.price != null && <>{varies && "From "}{rupees(price.price)}{price.showMrp && percentOff(price) > 0 && <> <s>{rupees(price.mrp)}</s></>}</>}

@@ -30,7 +30,7 @@ export default function ProductCard({ product: p }: { product: ProductSummary })
   return (
     <article className="card product-card">
       <Link href={`/product/${p.listingId}`} className="card-photo">
-        <Mockup key={colourId} lazy className="thumb" rendered={colour ? colour.mockupImage : p.mockupImage} baseImage={colour ? colour.baseImage : p.baseImage} printBox={p.printBox} art={p.image} alt="" />
+        <span className="card-zoom"><Mockup key={colourId} lazy className="thumb" rendered={colour ? colour.mockupImage : p.mockupImage} baseImage={colour ? colour.baseImage : p.baseImage} printBox={p.printBox} art={p.image} alt="" /></span>
         <span className="card-title">{name}</span>
       </Link>
       {off > 0 && <span className="card-off">{off}% off</span>}

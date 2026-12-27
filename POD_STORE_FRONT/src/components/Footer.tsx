@@ -10,12 +10,12 @@ export default function Footer({ site }: { site: Site }) {
       <Promises site={site} />
       <div className="wrap footer-inner">
         <div className="footer-about">
-          <img src="/brand/logo-cream.webp" alt="Shunya" width={640} height={146} loading="lazy" />
+          <img src="/brand/logo-dark.webp" alt="Shunya" width={640} height={146} loading="lazy" />
           <p>Original art on things you use every day, printed after you order.</p>
         </div>
         <nav aria-labelledby="footer-shop">
           <h2 id="footer-shop">Shop</h2>
-          {CATEGORIES.map((c) => <Link key={c.value} href={c.value ? `/?category=${c.value}#shop` : "/#shop"}>{c.value ? c.label : "All products"}</Link>)}
+          {CATEGORIES.map((c) => <Link key={c.value} href={c.value ? `/?category=${c.value}#shop` : "/?all=1#shop"}>{c.value ? c.label : "All products"}</Link>)}
           {site.hasCollections && <Link href="/collections">Collections</Link>}
           <Link href="/wishlist">Wishlist</Link>
           <Link href="/account">Your account</Link>

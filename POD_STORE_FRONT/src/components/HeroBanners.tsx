@@ -4,7 +4,6 @@
 // Without banners (or when their images do not load) it shows the store's own hero.
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import LineIcon from "./LineIcon";
 import type { Banner } from "@/lib/types";
 
 const SLIDE_MS = 6000;
@@ -23,18 +22,13 @@ export default function HeroBanners({ rows }: { rows: Banner[] }) {
 
   if (!banners.length) {
     return (
-      <section className="hero">
-        <img className="hero-sky" src="/hero/sky.webp" alt="" width={1920} height={1080} fetchPriority="high" />
-        <img className="hero-stage" src="/classic/stage.webp" alt="A framed print, a black T-shirt on a gold rail and a black mug with the lotus design, on a round stone stage above the clouds" width={1784} height={1451} fetchPriority="high" />
-        <div className="petals" aria-hidden="true">{[1, 2, 1, 2, 1, 2].map((n, i) => <img key={i} src={`/hero/petal-${n}.webp`} alt="" width={212} height={104} />)}</div>
-        <div className="wrap hero-text">
-          <h1>Original art on things you use every day</h1>
+      <section className="lead">
+        <div className="lead-photo"><img src="/home/desk.webp" alt="A black mug with the lotus design on a sunlit desk" width={1600} height={1600} fetchPriority="high" /></div>
+        <div className="lead-text">
+          <h1>Original art <br />for every day</h1>
           <p>Every piece is printed after you order it, then checked and sent to you.</p>
-          <div className="hero-links">
-            <a href="#shop" className="btn btn-light">Shop the collection <LineIcon name="right" size={20} /></a>
-          </div>
+          <a href="#shop" className="btn">Shop the collection</a>
         </div>
-        <svg className="wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 C 130 74 200 6 380 4 C 560 2 640 86 840 82 C 1040 78 1120 8 1270 10 C 1360 11 1400 52 1440 58 V120 H0Z" /></svg>
       </section>
     );
   }

@@ -35,7 +35,7 @@ export default function CartPage() {
         <section className="empty">
           <Icon name="cart" size={140} />
           <h1>Your cart is empty</h1>
-          <Link href="/#shop" className="btn">Start shopping</Link>
+          <Link href="/?all=1#shop" className="btn">Start shopping</Link>
         </section>
       </>
     );
@@ -64,7 +64,7 @@ export default function CartPage() {
               {lineOf(i)?.error && <p className="line-note small error" role="alert">{lineOf(i)?.error}</p>}
             </div>
           ))}
-          <Link href="/#shop" className="link keep">Keep shopping</Link>
+          <Link href="/?all=1#shop" className="link keep">Keep shopping</Link>
         </div>
         <aside className="summary" aria-label="Order summary">
           <h2>Summary</h2>

@@ -28,7 +28,7 @@ export default function SavedPieces({ onRemoved }: { onRemoved: (title: string, 
       <div className="section-head"><h2 id="saved-title">Saved for later</h2>{saved.length > SHOWN && <Link href="/wishlist" className="link">See all {saved.length}</Link>}</div>
       {error && <p className="error" role="alert">{error}</p>}
       {!products && !error && <div className="skeleton" role="status" aria-label="Loading saved pieces" />}
-      {products && !ids.length && <p>Nothing saved yet. Tap the heart on a piece you like and it will wait here. <Link href="/#shop" className="link">See the shop</Link></p>}
+      {products && !ids.length && <p>Nothing saved yet. Tap the heart on a piece you like and it will wait here. <Link href="/?all=1#shop" className="link">See the shop</Link></p>}
       {products && ids.length > 0 && !saved.length && <p>Your saved pieces aren&apos;t on sale right now.</p>}
       <ul className="saved">
         {saved.slice(0, SHOWN).map((p) => {

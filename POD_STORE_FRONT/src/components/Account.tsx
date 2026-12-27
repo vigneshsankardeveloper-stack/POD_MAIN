@@ -104,7 +104,7 @@ export default function Account({ contact }: { contact: boolean }) {
             <div className="now-text">
               <h2 id="none-title">Your first order will show here</h2>
               <p>You can follow it from the printer to your door.</p>
-              <Link href="/#shop" className="btn">Find something you love</Link>
+              <Link href="/?all=1#shop" className="btn">Find something you love</Link>
             </div>
             <div className="now-picture"><img src="/home/lotus-flower.webp" alt="" /></div>
           </section>

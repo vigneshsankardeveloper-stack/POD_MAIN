@@ -60,7 +60,7 @@ export default function ProductView({ start }: { start: Product }) {
   const sku = skus.find((s) => s.size === size);
   const colour = style?.colours.find((c) => c.styleColourId === colourId);
 
-  if (error) return <section className="empty"><h1>{error}</h1><Link href="/#shop" className="btn">See all products</Link></section>;
+  if (error) return <section className="empty"><h1>{error}</h1><Link href="/?all=1#shop" className="btn">See all products</Link></section>;
   if (!style) return <p className="notice">This product has no sizes on sale yet. <Link href="/">Back to shop</Link></p>;
 
   const shown = sku || style;
@@ -111,7 +111,7 @@ export default function ProductView({ start }: { start: Product }) {
       </div>
 
       <div className="product-info">
-        <nav className="crumbs muted small" aria-label="Breadcrumb"><Link href="/#shop">Shop</Link> / <Link href={`/?type=${product.productType.slug}#shop`}>{product.productType.name}</Link></nav>
+        <nav className="crumbs muted small" aria-label="Breadcrumb"><Link href="/?all=1#shop">Shop</Link> / <Link href={`/?type=${product.productType.slug}#shop`}>{product.productType.name}</Link></nav>
         <h1>{product.title}</h1>
         <div className="price big">
           {rupees(shown.price)} {shown.showMrp && <s className="muted">{rupees(shown.mrp)}</s>}

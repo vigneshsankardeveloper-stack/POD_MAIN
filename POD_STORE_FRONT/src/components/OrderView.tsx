@@ -80,7 +80,7 @@ export default function OrderView({ number, placed }: { number: string; placed: 
           <p className="small">{order.paymentMethod === "cod" ? "Cash on delivery" : order.paymentStatus === "paid" ? "Paid online" : "Online payment not completed"}</p>
           {order.address && <p className="small"><strong>{order.address.name}</strong><br />{[order.address.line1, order.address.line2, order.address.landmark].filter(Boolean).join(", ")}<br />{order.address.city}, {stateName(order.address.stateCode)} {order.address.pincode}<br />{order.address.phone}</p>}
           {order.invoices.map((i) => <p key={i.number} className="small">Invoice {i.number}, {rupees(i.total)}</p>)}
-          <Link href="/#shop" className="link">Keep shopping</Link>
+          <Link href="/?all=1#shop" className="link">Keep shopping</Link>
         </aside>
       </div>
     </div>

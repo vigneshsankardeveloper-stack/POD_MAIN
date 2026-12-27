@@ -21,7 +21,7 @@
 }
 
 /* Buttons, fields, chips */
-.btn, .chip, .search, .select, .bar-search .search, .viewer-sizes button, .footer-track div, .footer-track input, .badge, .status { border-radius: 3px; }
+.btn, .chip, .search, .select, .bar-search .search, .footer-track div, .footer-track input, .badge, .status { border-radius: 3px; }
 .btn { letter-spacing: 0; }
 .btn:hover svg { transform: none; }
 .btn-light, .btn-light:not(:disabled):hover { background: #fff; color: var(--brand); filter: none; }
@@ -42,44 +42,18 @@
 /* Top bar */
 .announcement { background: var(--brand-dark); }
 .header { background: #fff; box-shadow: inset 0 -1px var(--border); }
-body:has(.hero) .header:not(.past) { background: var(--stone); color: var(--brand-dark); box-shadow: none; }
-body:has(.hero) .header:not(.past) :focus-visible { outline-color: var(--brand); }
-body:has(.hero) .header:not(.past) .logo-dark { display: block; }
-body:has(.hero) .header:not(.past) .logo-cream { display: none; }
 .header .icon-btn { color: var(--brand-dark); }
 .header .icon-btn:hover .icon { transform: none; }
 .bar .menu-btn, .bar .menu-btn:hover { background: none; color: var(--brand-dark); }
-.bar-panel, body:has(.hero) .header:not(.past) .bar-panel { border-radius: 0; background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--line); }
+.bar-panel { border-radius: 0; background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--line); }
 .submenu > div { border-radius: 0; background: #fff; box-shadow: var(--line); }
-.shop-types span, body:has(.hero) .header:not(.past) .shop-types span { border-radius: 3px; background: var(--stone); }
+.shop-types span { border-radius: 3px; background: var(--stone); }
 .shop-types a:hover img { transform: none; }
 
 /* Hero: one solid field */
 /* The field stops a little early, where the wave used to begin, so the next heading has room. */
-.hero { background: linear-gradient(var(--stone), var(--stone)) top / 100% calc(100% - clamp(24px, 4vw, 56px)) no-repeat; color: var(--brand-dark); }
-.hero-sky, .wave, .petals { display: none; }
-.hero-stage, .hero-text > * { animation: none; }
-.hero h1, .hero-text p { text-shadow: none; }
-.hero-text p { color: var(--text); }
-.hero .btn-light, .hero .btn-light:not(:disabled):hover { background: var(--brand); color: #fff; }
-.hero .btn-light:not(:disabled):hover { background: var(--brand-dark); }
 .banners, .collection-banner, .collection-card { border-radius: 3px; }
 .collection-text { background: var(--brand); }
-
-/* Product tiles */
-.tile, .tile > a > .mockup { border-radius: 3px; }
-.tile { background: var(--stone); }
-.tile:nth-child(4n + 2) { background: var(--green); }
-.tile:nth-child(4n + 2) strong { color: #fff; }
-.tile:nth-child(4n + 3) { background: var(--brand); }
-.tile:nth-child(4n) { background: #fff; box-shadow: var(--line); }
-.tile:hover > a > img, .tile:hover > a > .mockup { transform: none; }
-.tile:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
-.glare-hover__glare { display: none; }
-
-/* Artist */
-.artist-photo, .artist-card { border-radius: 3px; }
-.artist-card { background: #fff; box-shadow: var(--line); }
 
 /* Product cards */
 .card { border-radius: 3px; border-color: var(--border); background: #fff; }
@@ -93,37 +67,7 @@ body:has(.hero) .header:not(.past) .logo-cream { display: none; }
 .wish.on { background: #f7dfe1; box-shadow: inset 0 0 0 2px var(--brand); } /* saved */
 .saved-heart { background: #fff; box-shadow: var(--line); }
 .saved-heart .icon { padding: 3px; border-radius: 0; box-shadow: none; }
-
-/* How it works */
-.how { background: var(--stone); }
-.steps svg:not(.icon) { stroke: var(--gold); stroke-width: 1; }
-.steps li > span { background: var(--brand); color: #fff; }
-
-/* Collections */
-.place, .place-open { border-radius: 3px; }
-.place-picture.t-shirt { background: var(--stone-dark); }
-.place-picture > .silk { display: none; }
-.place-text p { color: #fff; }
-
-/* Design viewer */
-.viewer { border-radius: 3px; }
-.viewer-sizes button { background: #fff; box-shadow: var(--line); }
-.viewer-sizes button[aria-pressed="true"] { background: var(--brand); box-shadow: none; }
-.viewer-picks button { border-radius: 3px; background: #fff; box-shadow: var(--line); }
-.viewer-picks button:hover { transform: none; }
-.viewer-picks button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--brand); }
-.focus-lens__badge { border-radius: 3px; background: #fff; }
-
-/* Offer: two plain panels */
-.ticket { filter: none; }
-.ticket-offer, .ticket-code { -webkit-mask: none; mask: none; }
-.ticket-offer { border-radius: 3px 0 0 3px; }
-.ticket-offer p { color: #fff; }
-.ticket-code { border-radius: 0 3px 3px 0; background: var(--stone); }
-.ticket-code::before { content: none; }
-
-/* Questions */
-.questions details { border-radius: 3px; background: #fff; box-shadow: var(--line); }
+.place { border-radius: 3px; }
 
 /* Cart, checkout, orders */
 .summary, .panel, .saved li, .choice, .size-guide, .size-guide .scd, .past-orders li, .now-updates { border-radius: 3px; }
@@ -155,7 +99,7 @@ body:has(.hero) .header:not(.past) .logo-cream { display: none; }
 .footer-track div { background: #fff; }
 
 /* Focus rings that would be lost on a dark field */
-.tile:nth-child(4n + 2) :focus-visible, .tile:nth-child(4n + 3) :focus-visible, .ticket-offer :focus-visible, .footer :focus-visible { outline-color: #fff; }
+.footer :focus-visible { outline-color: #fff; }
 
 /* Product card: white and rounded, photo with a heart, size pills, a line about the design, price beside Add to Cart */
 .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr)); gap: 28px 24px; }

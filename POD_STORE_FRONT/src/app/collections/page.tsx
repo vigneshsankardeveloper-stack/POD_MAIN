@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Collections · Shunya" };
 
 export default async function CollectionsPage() {
   const collections = await serverApi<Collection[]>("/collections");
-  if (!collections.length) return <section className="empty"><h1>No collections yet</h1><Link href="/#shop" className="btn">See all products</Link></section>;
+  if (!collections.length) return <section className="empty"><h1>No collections yet</h1><Link href="/?all=1#shop" className="btn">See all products</Link></section>;
   return (
     <section className="section">
       <div className="section-head"><h1>Collections</h1></div>

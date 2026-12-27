@@ -40,7 +40,7 @@ export default function Checkout() {
   useEffect(() => { key.current = newKey(); }, [cart]);
 
   if (!ready || !known || placed.current) return <div className="skeleton hero-wait" role="status" aria-label="Loading checkout" />;
-  if (!items.length) return <section className="empty"><Icon name="cart" size={140} /><h1>Your cart is empty</h1><Link href="/#shop" className="btn">Start shopping</Link></section>;
+  if (!items.length) return <section className="empty"><Icon name="cart" size={140} /><h1>Your cart is empty</h1><Link href="/?all=1#shop" className="btn">Start shopping</Link></section>;
 
   const saveAddress = async (fields: AddressFields) => {
     const had = new Set(addresses?.map((a) => a.addressId));

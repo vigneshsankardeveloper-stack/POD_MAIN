@@ -22,7 +22,7 @@ export default function WishlistPage() {
   if (error) return <p className="notice error">{error}</p>;
   if (!products) return <div className="grid" role="status" aria-label="Loading your wishlist"><div className="skeleton" /><div className="skeleton" /></div>;
   const saved = ids.flatMap((id) => products.find((p) => p.listingId === id) || []);
-  if (!ids.length) return <section className="empty"><Icon name="wishlist-heart" size={140} /><h1>Your wishlist is empty</h1><p className="muted">Tap the heart on a product to keep it here.</p><Link href="/#shop" className="btn">Find something you love</Link></section>;
+  if (!ids.length) return <section className="empty"><Icon name="wishlist-heart" size={140} /><h1>Your wishlist is empty</h1><p className="muted">Tap the heart on a product to keep it here.</p><Link href="/?all=1#shop" className="btn">Find something you love</Link></section>;
 
   return (
     <>

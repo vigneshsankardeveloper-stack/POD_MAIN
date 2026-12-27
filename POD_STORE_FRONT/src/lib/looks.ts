@@ -1,7 +1,7 @@
-// How the home page and the Shop menu show a product type, by its slug, in this order. A type that is not listed shows its own name and first product.
-export const LOOKS: Record<string, { many: string; art: string }> = {
+// How the home page and the Shop menu show a product type, by its slug, in this order. scene: a photo of it in a room. A type that is not listed shows its own name and first product.
+export const LOOKS: Record<string, { many: string; art: string; scene?: string }> = {
   "t-shirt": { many: "T-shirts", art: "/hero/tshirt.webp" },
-  mug: { many: "Mugs", art: "/hero/mug-yellow.webp" },
+  mug: { many: "Mugs", art: "/hero/mug-yellow.webp", scene: "/home/desk.webp" },
   frame: { many: "Framed prints", art: "/hero/frame.webp" },
 };
 

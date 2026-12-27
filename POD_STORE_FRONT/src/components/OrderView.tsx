@@ -1,10 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { day, stateName, statusText } from "@/lib/orders";
+import { day, phoneText, stateName, statusText } from "@/lib/orders";
 import { rupees, storeApi } from "@/lib/store";
 import type { Order } from "@/lib/types";
 import { useAccount } from "./AccountProvider";
+import Icon from "./Icon";
+import OrderSteps from "./OrderSteps";
 import Parcels from "./Parcels";
 import ReturnForm from "./ReturnForm";
 import SignIn from "./SignIn";
@@ -24,7 +26,7 @@ export default function OrderView({ number, placed }: { number: string; placed: 
     storeApi<Order>(path).then(setOrder).catch((e) => setError(e.message));
   }, [phone, path]);
 
-  if (ready && !shopper) return <section className="signin"><h1>Sign in to see this order</h1><SignIn /></section>;
+  if (ready && !shopper) return <section className="signin"><Icon name="package-location" size={120} /><h1>Sign in to see this order</h1><SignIn /></section>;
   if (error && !order) return <section className="empty"><h1>{error}</h1><Link href="/account" className="btn">Your orders</Link></section>;
   if (!order) return <div className="skeleton hero-wait" role="status" aria-label="Loading your order" />;
 
@@ -50,6 +52,8 @@ export default function OrderView({ number, placed }: { number: string; placed: 
       <p className="muted">Placed on {day(order.placedAt)}</p>
       {error && <p className="error" role="alert">{error}</p>}
 
+      <OrderSteps order={order} />
+
       <div className="cart-cols">
         <div>
           <ul className="units">
@@ -63,7 +67,7 @@ export default function OrderView({ number, placed }: { number: string; placed: 
             ))}
           </ul>
           {cancellable.length > 0 && <p className="small muted">You can cancel until printing starts. <button type="button" className="link small" disabled={busy} onClick={() => cancel(cancellable.map((i) => i.orderItemId))}>{cancellable.length === order.items.length ? "Cancel order" : "Cancel all that remain"}</button></p>}
-          {order.shipments.length > 0 && <><h2>Delivery</h2><Parcels parcels={order.shipments} /></>}
+          {order.shipments.length > 0 && <section className="panel"><h2>Delivery</h2><Parcels parcels={order.shipments} /></section>}
           {returnable.length > 0 && (returning
             ? <ReturnForm items={returnable} path={path} onDone={(o) => { setOrder(o); setReturning(false); }} onCancel={() => setReturning(false)} />
             : <p><button type="button" className="btn btn-quiet" onClick={() => setReturning(true)}>Return or exchange</button> <span className="small muted">Within {order.returnDays} days of delivery</span></p>)}
@@ -78,7 +82,7 @@ export default function OrderView({ number, placed }: { number: string; placed: 
             {order.paymentMethod === "cod" && order.dueOnDelivery > 0 && order.dueOnDelivery !== order.total && <div><dt>To pay on delivery now</dt><dd>{rupees(order.dueOnDelivery)}</dd></div>}
           </dl>
           <p className="small">{order.paymentMethod === "cod" ? "Cash on delivery" : order.paymentStatus === "paid" ? "Paid online" : "Online payment not completed"}</p>
-          {order.address && <p className="small"><strong>{order.address.name}</strong><br />{[order.address.line1, order.address.line2, order.address.landmark].filter(Boolean).join(", ")}<br />{order.address.city}, {stateName(order.address.stateCode)} {order.address.pincode}<br />{order.address.phone}</p>}
+          {order.address && <p className="small"><strong>{order.address.name}</strong><br />{[order.address.line1, order.address.line2, order.address.landmark].filter(Boolean).join(", ")}<br />{order.address.city}, {stateName(order.address.stateCode)} {order.address.pincode}<br />{phoneText(order.address.phone)}</p>}
           {order.invoices.map((i) => <p key={i.number} className="small">Invoice {i.number}, {rupees(i.total)}</p>)}
           <Link href="/?all=1#shop" className="link">Keep shopping</Link>
         </aside>

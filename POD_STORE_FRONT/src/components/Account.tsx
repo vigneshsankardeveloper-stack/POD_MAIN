@@ -45,8 +45,8 @@ export default function Account({ contact }: { contact: boolean }) {
     return (
       <section className="signin">
         <Icon name="vip-customer" size={120} />
-        <h1>Sign in</h1>
-        <p className="muted">See your orders and saved addresses. New here? The same steps create your account.</p>
+        <h1>Welcome to <em>Shunya</em></h1>
+        <p className="muted">Sign in to see your orders and saved addresses. New here? The same steps create your account.</p>
         <SignIn />
         <p className="small"><Link href="/track" className="link">Track an order without signing in</Link></p>
       </section>

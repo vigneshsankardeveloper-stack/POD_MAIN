@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import PageTop from "@/components/PageTop";
 import ProductCard from "@/components/ProductCard";
 import { serverApi } from "@/lib/server";
 import type { Collection, ProductSummary } from "@/lib/types";
@@ -17,13 +18,9 @@ export default async function CollectionPage(props: Props) {
   const products = await serverApi<ProductSummary[]>(`/products?ids=${collection.listingIds.join(",")}`);
   return (
     <>
+      <PageTop title={collection.title} text={collection.intro} crumb={<Link href="/collections">Collections</Link>}><span className="page-count">{products.length} {products.length === 1 ? "product" : "products"}</span></PageTop>
       {collection.banner && <img className="collection-banner" src={collection.banner} alt="" />}
-      <section className="section">
-        <nav className="crumbs muted small" aria-label="Breadcrumb"><Link href="/collections">Collections</Link></nav>
-        <div className="section-head"><h1>{collection.title}</h1><p className="muted">{products.length} {products.length === 1 ? "product" : "products"}</p></div>
-        {collection.intro && <p className="intro">{collection.intro}</p>}
-        <div className="grid">{products.map((p) => <ProductCard key={p.listingId} product={p} />)}</div>
-      </section>
+      <div className="grid">{products.map((p) => <ProductCard key={p.listingId} product={p} />)}</div>
     </>
   );
 }

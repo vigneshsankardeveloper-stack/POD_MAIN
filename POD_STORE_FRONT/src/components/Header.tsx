@@ -22,8 +22,10 @@ export default function Header({ site, types }: { site: Site; types: ShopType[] 
     ...(site.hasCollections ? [["/collections", "Collections"]] : []),
     ["/#customize", "Customize"],
     ...(site.pages.some((p) => p.slug === "about") ? [["/pages/about", "Our Story"]] : []),
-    ["/track", "Track order"],
   ];
+  // The page you are on, or the part of the store it belongs to. home.css adds the shop list and Customize, which share the address of the home page.
+  const at = (href: string) => (path === href ? "page" : path.startsWith(`${href}/`) ? "true" : undefined);
+  const inShop = /^\/(product|art)\//.test(path);
   const { count } = useCart();
   const { ids } = useWishlist();
   const [open, setOpen] = useState<"menu" | "search" | null>(null);
@@ -50,9 +52,8 @@ export default function Header({ site, types }: { site: Site; types: ShopType[] 
         <div className="bar">
           <Link href="/" className="brand" onClick={close}><img src="/brand/logo-dark.webp" alt="Shunya, home" width={640} height={146} /></Link>
           <nav className="bar-links" aria-label="Main">
-            <Link href="/" className="bar-link bar-home" onClick={close}>Home</Link>
-            <button type="button" className="bar-link" onClick={() => toggle("menu")} aria-expanded={open === "menu"} aria-controls="shop-menu">Shop</button>
-            {links.map(([href, label]) => <Link key={href} href={href} className="bar-link" aria-current={path === href ? "page" : undefined} onClick={close}>{label}</Link>)}
+            <button type="button" className="bar-link bar-shop" aria-current={inShop ? "true" : undefined} onClick={() => toggle("menu")} aria-expanded={open === "menu"} aria-controls="shop-menu">Shop</button>
+            {links.map(([href, label]) => <Link key={href} href={href} className="bar-link" aria-current={at(href)} onClick={close}>{label}</Link>)}
             {site.nav.map((n) => (n.children.length ? (
               <details key={n.navItemId} className="submenu" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false; }}>
                 <summary className="bar-link">{n.label}</summary>
@@ -78,6 +79,7 @@ export default function Header({ site, types }: { site: Site; types: ShopType[] 
             <div className="shop-types">
               {types.map((t) => <Link key={t.slug} href={`/?type=${t.slug}#shop`} onClick={close}><span>{t.art && <img src={t.art} alt="" />}</span>{t.name}</Link>)}
             </div>
+            <Link href="/?all=1#shop" className="shop-all" onClick={close}>All products <LineIcon name="right" size={18} /></Link>
             <div className="menu-more">
               {site.nav.flatMap((n) => [n, ...n.children]).map((n) => <SmartLink key={n.navItemId} href={n.link} onClick={close}>{n.label}</SmartLink>)}
               {links.map(([href, label]) => <Link key={href} href={href} onClick={close}>{label}</Link>)}

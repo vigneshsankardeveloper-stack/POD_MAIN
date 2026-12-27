@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Icon from "@/components/Icon";
+import PageTop from "@/components/PageTop";
 import ProductCard from "@/components/ProductCard";
 import { useWishlist } from "@/components/WishlistProvider";
 import { storeApi } from "@/lib/store";
@@ -26,7 +27,7 @@ export default function WishlistPage() {
 
   return (
     <>
-      <h1>Your wishlist</h1>
+      <PageTop title="Your wishlist"><span className="page-count">{ids.length} {ids.length === 1 ? "piece" : "pieces"} saved</span></PageTop>
       {saved.length < ids.length && <p className="muted small">Some saved products aren&apos;t on sale right now.</p>}
       <div className="grid">{saved.map((p) => <ProductCard key={p.listingId} product={p} />)}</div>
     </>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Markdown from "@/components/Markdown";
+import PageTop from "@/components/PageTop";
 import { serverApi } from "@/lib/server";
 import type { Faq } from "@/lib/types";
 
@@ -9,8 +10,8 @@ export default async function FaqPage() {
   const faqs = await serverApi<Faq[]>("/faqs");
   const groups = [...new Set(faqs.map((f) => f.groupName || "General"))];
   return (
-    <article className="article">
-      <h1>Questions and answers</h1>
+    <article className="faqs">
+      <PageTop title="Questions and answers" />
       {!faqs.length && <p className="muted">No questions here yet.</p>}
       {groups.map((group) => (
         <section key={group}>

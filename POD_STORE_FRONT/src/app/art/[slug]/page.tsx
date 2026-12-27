@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
+import Ruled from "@/components/Ruled";
 import { serverApi } from "@/lib/server";
 import type { Design, ProductSummary } from "@/lib/types";
 
@@ -20,13 +21,14 @@ export default async function DesignPage(props: Props) {
     <>
       <section className="design">
         <div className="design-art">{design.image && <img src={design.image} alt={design.title} />}</div>
-        <div>
+        <div className="design-words">
+          <p className="eyebrow">The design</p>
           <h1>{design.title}</h1>
           {design.story && <p className="intro">{design.story}</p>}
           {design.tags.length > 0 && <div className="chips">{design.tags.map((t) => <Link key={t.slug} className="chip" href={`/?tag=${t.slug}#shop`}>{t.name}</Link>)}</div>}
         </div>
       </section>
-      <section className="section"><h2>Choose what you want it on</h2><div className="grid spaced">{products.map((p) => <ProductCard key={p.listingId} product={p} />)}</div></section>
+      <section className="home-block"><Ruled title="Choose what you want it on" /><div className="grid spaced">{products.map((p) => <ProductCard key={p.listingId} product={p} />)}</div></section>
     </>
   );
 }

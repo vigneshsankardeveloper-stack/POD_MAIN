@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { LOOKS, smallArt } from "@/lib/looks";
-import { bySize, printDpi, rupees, storeApi } from "@/lib/store";
-import type { OwnDesign, Product, ProductSummary } from "@/lib/types";
+import { centred } from "@/lib/place";
+import { bySize, dpiAt, rupees, storeApi } from "@/lib/store";
+import type { OwnDesign, Place, Product, ProductSummary, Spot } from "@/lib/types";
 import { useCart } from "./CartProvider";
 import Icon from "./Icon";
 import LineIcon from "./LineIcon";
 import Mockup from "./Mockup";
+import PlaceTool from "./PlaceTool";
 import QtyStepper from "./QtyStepper";
 import useShowcase from "./useShowcase";
 
@@ -47,6 +49,9 @@ export default function Customizer({ products, blanks, start }: { products: Prod
   const [uploadError, setUploadError] = useState("");
   const [mayPrint, setMayPrint] = useState(false);
   const [choices, setChoices] = useState<Record<string, Choice>>({});
+  // Where each upload sits on each product: "key:product type".
+  const [places, setPlaces] = useState<Record<string, Place>>({});
+  const [moving, setMoving] = useState<string | null>(null);
   const [front, setFront] = useState("mug");
   const [asked, setAsked] = useState(false);
   const [added, setAdded] = useState(0);
@@ -71,14 +76,21 @@ export default function Customizer({ products, blanks, start }: { products: Prod
   const place = (slug: string) => order.indexOf(slug) + 1 || order.length + 1;
   const list = (mine ? blanks.flatMap((b) => (mine.listings[b.productType.slug] ? [{ ...b, listingId: mine.listings[b.productType.slug], title: "Your own design", image: mine.image }] : [])) : design ? full[design.design] || [] : [])
     .filter((p) => p.styles.length).sort((a, b) => place(a.productType.slug) - place(b.productType.slug));
-  const rows = list.map((p) => { const c = choices[p.productType.slug] || NONE; return { p, c, slug: p.productType.slug, ...settle(p, c) }; });
+  const rows = list.map((p) => {
+    const slug = p.productType.slug;
+    const c = choices[slug] || NONE;
+    const now = settle(p, c);
+    const area = (now.sku || now.skus[0])?.printMm;
+    const spot: Spot | null = mine && area ? { ...(places[`${mine.key}:${slug}`] || centred(area, mine)), w: area.w, h: area.h, wrap: Boolean(now.style.wrap) } : null;
+    return { p, c, slug, spot, ...now };
+  });
   const chosen = rows.filter((r) => r.c.on && !r.soldOut);
   const shown = rows.find((r) => r.slug === front) || rows[0];
   const pieces = chosen.reduce((n, r) => n + r.c.qty, 0);
   const total = chosen.reduce((n, r) => n + (r.sku || r.style).price * r.c.qty, 0);
   const noSize = chosen.filter((r) => !r.sku);
 
-  const { canvas, ready: is3d, waiting } = useShowcase({ type: shown?.slug || "", hex: shown?.colour?.hex || "#1c1c1c", art: shown?.p.image, box: shown?.style.printBox || null });
+  const { canvas, ready: is3d, waiting } = useShowcase({ type: shown?.slug || "", hex: shown?.colour?.hex || "#1c1c1c", art: shown?.p.image, box: shown?.style.printBox || null, spot: shown?.spot });
 
   const pick = (id: string) => { setPicked(id); setAdded(0); setAsked(false); };
   const change = (slug: string, part: Partial<Choice>) => {
@@ -117,10 +129,11 @@ export default function Customizer({ products, blanks, start }: { products: Prod
       requestAnimationFrame(() => document.querySelector(".make .needs")?.scrollIntoView({ block: "center" }));
       return;
     }
-    for (const { p, c, style, colour, sku } of chosen) {
-      add({ skuId: sku!.skuId, listingId: p.listingId, title: p.title, productType: p.productType.name, style: style.name, colour: colour?.name, size: sku!.size, price: sku!.price, image: p.image, photo: colour?.image || style.image, printBox: style.printBox, qty: c.qty, own: mine?.key });
+    for (const { p, c, style, colour, sku, spot } of chosen) {
+      add({ skuId: sku!.skuId, listingId: p.listingId, title: p.title, productType: p.productType.name, style: style.name, colour: colour?.name, size: sku!.size, price: sku!.price, image: p.image, photo: colour?.image || style.image, printBox: style.printBox, qty: c.qty, own: mine?.key, spot: spot || undefined });
     }
     setAdded(pieces);
+    setMoving(null);
     setAsked(false);
     setChoices((cur) => Object.fromEntries(Object.entries(cur).map(([slug, c]) => [slug, { ...c, on: false, size: undefined, qty: 1 }])));
   };
@@ -150,7 +163,7 @@ export default function Customizer({ products, blanks, start }: { products: Prod
       <section className="make-products" aria-labelledby="make-2">
         <div className={`make-view ${is3d ? "live" : ""}`}>
           <canvas ref={canvas} role="img" aria-label={shown ? `${shown.p.title} on ${shown.p.productType.name}, in 3D` : "Preview"} hidden={!shown || (!waiting && !is3d)} />
-          {shown && !is3d && <Mockup rendered={shown.colour?.mockup} baseImage={shown.colour?.image || shown.style.image} printBox={shown.style.printBox} art={shown.p.image} alt={`${shown.p.title} on ${shown.p.productType.name}`} />}
+          {shown && !is3d && <Mockup rendered={shown.colour?.mockup} baseImage={shown.colour?.image || shown.style.image} printBox={shown.style.printBox} art={shown.p.image} spot={shown.spot} alt={`${shown.p.title} on ${shown.p.productType.name}`} />}
           {!shown && <img className="make-empty" src="/home/lotus-flower.webp" alt="" />}
           {is3d && <p className="studio-hint" aria-hidden="true">Drag to turn <b>360°</b></p>}
         </div>
@@ -161,15 +174,15 @@ export default function Customizer({ products, blanks, start }: { products: Prod
           {!picked && <p className="make-tip">Upload your picture, or pick a design above. Then choose what to print it on.</p>}
           {design && !rows.length && !error && <div className="skeleton make-loading" role="status" aria-label="Loading products" />}
           {asked && !chosen.length && rows.length > 0 && <p className="error needs" role="alert">Tick at least one product.</p>}
-          {rows.map(({ p, c, slug, style, colour, skus, sku, soldOut }) => {
+          {rows.map(({ p, c, slug, style, colour, skus, sku, soldOut, spot }) => {
             const on = c.on && !soldOut;
             const prices = skus.map((s) => s.price);
-            const dpi = mine && sku?.printMm ? printDpi(sku.printMm, mine) : null;
+            const dpi = mine && sku && spot ? dpiAt(spot.scale * spot.w, mine) : null;
             return (
               <article key={slug} className={`make-item ${on ? "on" : ""} ${shown?.slug === slug ? "seen" : ""}`}>
                 <label className="make-head">
                   <input type="checkbox" checked={on} disabled={soldOut} onChange={(e) => change(slug, { on: e.target.checked })} />
-                  <Mockup className="make-thumb" rendered={colour?.mockup} baseImage={colour?.image || style.image} printBox={style.printBox} art={p.image} alt="" />
+                  <Mockup className="make-thumb" rendered={colour?.mockup} baseImage={colour?.image || style.image} printBox={style.printBox} art={p.image} spot={spot} alt="" />
                   <span><strong>{p.productType.name}</strong><small>{soldOut ? "Out of stock" : <>{!sku && new Set(prices).size > 1 && "From "}{rupees(sku?.price ?? Math.min(...prices))}</>}</small></span>
                 </label>
                 {!on && !soldOut && shown?.slug !== slug && <button type="button" className="link small make-see" onClick={() => setFront(slug)} aria-label={`Preview on ${p.productType.name}`}>Preview</button>}
@@ -180,7 +193,9 @@ export default function Customizer({ products, blanks, start }: { products: Prod
                     <div className="chips" role="group" aria-label="Size">{skus.map((s) => <button key={s.skuId} type="button" className={`chip ${s === sku ? "on" : ""}`} aria-pressed={s === sku} disabled={s.stockStatus === "out"} onClick={() => change(slug, { size: s.size })}>{s.size}</button>)}</div>
                     {asked && !sku && <p className="small error needs" role="alert">Choose a size</p>}
                     {sku?.stockStatus === "low" && <p className="small warn">Only a few left</p>}
-                    {dpi !== null && dpi < SHARP_DPI && <p className="small warn">Your picture may look a little soft at this size. A larger picture prints sharper.</p>}
+                    {mine && spot && <button type="button" className="make-move" aria-expanded={moving === slug} onClick={() => { setMoving(moving === slug ? null : slug); setFront(slug); }}>{moving === slug ? "Done" : "Move or resize your picture"}</button>}
+                    {mine && spot && moving === slug && <PlaceTool spot={spot} art={mine} hex={slug === "frame" ? "#fffdf8" : colour?.hex || "#fff"} name={p.productType.name} onChange={(place) => { setPlaces((cur) => ({ ...cur, [`${mine.key}:${slug}`]: place })); setFront(slug); setAdded(0); }} />}
+                    {dpi !== null && dpi < SHARP_DPI && <p className="small warn">Your picture may look a little soft at this size. Make it smaller, or upload a larger picture.</p>}
                     <QtyStepper value={c.qty} onChange={(qty) => change(slug, { qty })} label={`Quantity of ${p.productType.name}`} />
                   </div>
                 )}

@@ -67,8 +67,8 @@ export async function storeApi<T>(path: string, { method = "GET", body }: { meth
   return data.data;
 }
 
-/** Pixels per inch when a picture is printed whole inside an area given in millimetres. */
-export const printDpi = (area: { w: number; h: number }, art: { width: number; height: number }) => Math.round(25.4 * Math.max(art.width / area.w, art.height / area.h));
+/** Pixels per inch of a picture printed this many millimetres wide. */
+export const dpiAt = (widthMm: number, art: { width: number }) => Math.round((25.4 * art.width) / widthMm);
 
 export const CATEGORIES = [
   { value: "", label: "All", icon: "storefront" },

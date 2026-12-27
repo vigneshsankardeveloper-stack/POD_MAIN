@@ -52,6 +52,7 @@ export interface Style extends Price {
   sizeChart: SizeChart | string | null;
   image: string | null;
   printBox: Box | null;
+  wrap?: boolean;
   colours: Colour[];
   skus: Sku[];
 }
@@ -74,7 +75,12 @@ export interface Product {
 
 export interface Banner { bannerId: number; title: string; link: string | null; desktop: string | null; mobile: string | null }
 
-/** One cart line per product and SKU. */
+/** Position of a shopper's own picture: x, y = its centre inside the print area (0-1), scale = its width / the area's width. */
+export interface Place { x: number; y: number; scale: number }
+/** The position with the print area it belongs to, in millimetres. wrap: the area goes around the product (a mug). */
+export interface Spot extends Place { w: number; h: number; wrap: boolean }
+
+/** One cart line per product, SKU and position of an own picture. */
 export interface CartLine {
   skuId: number;
   listingId: number;
@@ -91,6 +97,7 @@ export interface CartLine {
   qty: number;
   /** the secret key of the shopper's own design; none for a Shunya design */
   own?: string;
+  spot?: Spot | null;
 }
 
 /** A picture the shopper uploaded (POD_BACK_END/services/artwork.ts). Whoever has the key can see and order it. */
@@ -152,6 +159,8 @@ export interface Quote {
 }
 export interface OrderUnit {
   orderItemId: number; listingId: number; title: string; status: string; price: number; image: string | null; baseImage: string | null; printBox: Box | null;
+  /** own pictures only */
+  spot?: Spot | null;
   variant: { productType: string; style: string; colour: string; size: string } | null;
   canCancel: boolean; canReturn: boolean;
 }

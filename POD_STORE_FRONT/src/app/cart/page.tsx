@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { useCart, useQuote } from "@/components/CartProvider";
+import { lineId, useCart, useQuote } from "@/components/CartProvider";
 import Icon from "@/components/Icon";
 import Mockup from "@/components/Mockup";
 import QtyStepper from "@/components/QtyStepper";
@@ -53,8 +53,8 @@ export default function CartPage() {
       <div className="cart-cols">
         <div>
           {items.map((i) => (
-            <div key={`${i.listingId}-${i.skuId}`} className="line">
-              <Link href={pageOf(i)} tabIndex={-1} aria-hidden="true"><Mockup className="line-thumb" baseImage={i.photo} printBox={i.printBox} art={i.image} alt="" /></Link>
+            <div key={lineId(i)} className="line">
+              <Link href={pageOf(i)} tabIndex={-1} aria-hidden="true"><Mockup className="line-thumb" baseImage={i.photo} printBox={i.printBox} art={i.image} spot={i.spot} alt="" /></Link>
               <div className="line-info">
                 <Link href={pageOf(i)} className="card-title">{i.title}</Link>
                 <div className="muted small">{[i.productType, i.style?.replace(/\s/g, "") === i.size ? null : i.style, i.colour, i.size].filter(Boolean).join(" · ")}</div>

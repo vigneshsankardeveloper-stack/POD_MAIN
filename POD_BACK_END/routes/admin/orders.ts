@@ -25,7 +25,7 @@ const ids = (value: any) => (Array.isArray(value) ? value : [value]).map(Number)
 const saleShipment = (m: PodModels) => ({ model: m.Shipment, as: "shipments", where: { purpose: "sale" }, required: false, attributes: ["shipmentId", "status", "courier", "awb", "eta"] });
 
 // What the screens show about an item's artwork; the storage key stays on the server.
-const printView = (d: any) => (d ? { hasFile: Boolean(artFile(d.storageKey)), own: d.own, widthPx: d.widthPx, heightPx: d.heightPx, method: d.method, printMm: d.printMm } : null);
+const printView = (d: any) => (d ? { hasFile: Boolean(artFile(d.storageKey)), own: d.own, widthPx: d.widthPx, heightPx: d.heightPx, method: d.method, printMm: d.printMm, leftMm: d.leftMm, topMm: d.topMm, cut: d.cut, spot: d.spot } : null);
 // A small picture for the lists; ?download=1 saves the full file, named after the order.
 const sendArtwork = async (req: Request, res: Response, orderItemId: number) => {
   const m = pod(req.sequelize);

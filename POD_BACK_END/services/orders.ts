@@ -1,5 +1,6 @@
 // Orders: quote, COD risk, per-unit order creation, payment, unit transitions, cancellation.
 // Rules: doc 03 F-30..F-36, F-40, F-45; doc 05 §5.4, §5.4a; doc 04 §4.5, §4.5b.
+import type { Place } from "./artwork";
 import type { Settings } from "./platform";
 import type { Sequelize, Transaction } from "sequelize";
 import type { Actor } from "../types";
@@ -29,6 +30,8 @@ export interface PricedUnit extends CartUnit {
   hsn: string | null;
   gstRateBp: number;
   placementId: number | null;
+  /** where the shopper put their own picture; saved as a placement when the order is made */
+  place: (Place & { productStyleId: number; view: string }) | null;
   printSpecId: number | null;
   /** the artwork as it was when ordered, so changing the design later does not change this print */
   printFileKey: string | null;
@@ -68,6 +71,8 @@ const priceUnits = async (sequelize: Sequelize, lines: OrderLine[], transaction?
     const { price, mrp } = resolvePrice({ override, style: sku.style, sku });
     const placement = await m.Placement.findOne({ where: { listingId: listing.listingId, productStyleId: sku.productStyleId, isCurrent: true }, order: [["view", "ASC"]], raw: true, transaction });
     const printSpec = await m.PrintSpec.findOne({ where: { productStyleId: sku.productStyleId, isCurrent: true }, raw: true, transaction });
+    const views = own && line.place ? (await m.PrintArea.findAll({ where: { productStyleId: sku.productStyleId, isRemoved: false, isActive: true }, attributes: ["view"], raw: true, transaction })).map((a: any) => a.view) : [];
+    const view = !views.includes("front") && views.includes("wrap") ? "wrap" : "front"; // the same side the store shows
     const artwork = listing.design.originalDesignAssetId ? await m.DesignAsset.findByPk(listing.design.originalDesignAssetId, { attributes: ["storageKey"], raw: true, transaction }) : null;
     const lineGroupId = crypto.randomUUID();
     for (let i = 0; i < qty; i++) {
@@ -89,6 +94,7 @@ const priceUnits = async (sequelize: Sequelize, lines: OrderLine[], transaction?
         hsn: listing.productType.hsn,
         gstRateBp: listing.productType.gstRateBp,
         placementId: placement?.placementId || null,
+        place: own && line.place ? { ...line.place, productStyleId: sku.productStyleId, view } : null,
         printSpecId: printSpec?.printSpecId || null,
         printFileKey: artwork?.storageKey || null,
       });
@@ -123,7 +129,7 @@ const codRisk = async (sequelize: Sequelize, { phone, pincode, amount, customer 
 
 // Prices a cart for a customer: units with discount + tax, totals, coupon result, COD decision.
 /** own: the secret key of a shopper's own design (services/artwork.ts) */
-export interface OrderLine { listingId: number; skuId: number; qty: number; own?: string | null }
+export interface OrderLine { listingId: number; skuId: number; qty: number; own?: string | null; place?: Place | null }
 export interface Address {
   name: string;
   line1: string;
@@ -246,6 +252,16 @@ const createOrder = async (sequelize: Sequelize, input: any, actor: Actor) => {
       source: input.source || "admin",
     }, { transaction });
     if (decision) await decision.update({ orderId: order.orderId }, { transaction });
+    // The position belongs to this order only, so it never becomes the listing's current placement.
+    for (const u of q.units) {
+      if (!u.place) continue;
+      const first = q.units.find((o) => o.lineGroupId === u.lineGroupId)!;
+      if (first !== u) { u.placementId = first.placementId; continue; }
+      const { x, y, scale, productStyleId, view } = u.place;
+      const where = { listingId: u.listingId, productStyleId, view };
+      const last = await m.Placement.max<number, any>("version", { where, transaction });
+      u.placementId = (await m.Placement.create({ ...where, x, y, scale, rotation: 0, version: (last || 0) + 1, isCurrent: false }, { transaction })).placementId;
+    }
     const rows = await m.OrderItem.bulkCreate(q.units.map((u) => ({
       orderId: order.orderId, lineGroupId: u.lineGroupId, unitIndex: u.unitIndex, listingId: u.listingId, skuId: u.skuId,
       designTitleSnap: u.designTitleSnap, designSlugSnap: u.designSlugSnap, variantSnap: u.variantSnap, status: unitStatus,

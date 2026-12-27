@@ -12,6 +12,7 @@ import { paymentProvider } from "../services/adapters";
 import { customerOf, requireCustomer, sendCode, signIn, signOut, verifyCode } from "../services/customerAuth";
 import { saveMedia } from "../utils/mediaFiles";
 import { customerPhotos } from "../utils/userPhotos";
+import { printDetails, readPlace } from "../services/artwork";
 import { artworkUrl, mockupOf } from "./store";
 
 const router = express.Router();
@@ -136,7 +137,7 @@ router.delete("/addresses/:id", handle(async (req) => {
 // ---- Cart totals and checkout ----
 const readLines = (value: unknown): OrderLine[] => {
   need(Array.isArray(value) && value.length && value.length <= MAX_LINES, "Your cart is empty");
-  return value.map((l: any) => ({ listingId: Number(l?.listingId) || 0, skuId: Number(l?.skuId) || 0, qty: Number(l?.qty), own: l?.own ? String(l.own) : null }));
+  return value.map((l: any) => ({ listingId: Number(l?.listingId) || 0, skuId: Number(l?.skuId) || 0, qty: Number(l?.qty), own: l?.own ? String(l.own) : null, place: readPlace(l?.place) }));
 };
 
 const COD_REASONS: Record<string, string> = {
@@ -242,16 +243,19 @@ const shipmentView = (s: any) => ({
   itemIds: (s.items || []).map((i: any) => i.orderItemId),
   history: (s.tracking || []).map((t: any) => ({ status: t.status, location: t.location, at: t.occurredAt })).sort((a: any, b: any) => +new Date(a.at) - +new Date(b.at)),
 });
+const spotsOf = (req: Req, orders: any[]) => printDetails(pod(req.sequelize), orders.flatMap((o) => o.items.filter((i: any) => i.listing?.design?.status === "custom").map((i: any) => i.orderItemId)));
+const oneOrder = async (req: Req, customer: any) => { const order = await ownOrder(req, customer); return orderView(order, await returnDays(req.sequelize), await spotsOf(req, [order])); };
 const salesOnly = (order: any) => (order.shipments || []).filter((s: any) => s.direction === "forward" && s.status !== "cancelled");
 const imageOf = (design: any) => (["published", "custom"].includes(design?.status) ? artworkUrl(design) : null);
 
 const photoOf = (sku: any) => mockupOf({}, sku?.style ? [{ productStyleId: sku.style.productStyleId, imageKey: sku.style.imageKey, printAreas: sku.style.printAreas, colours: sku.colour ? [sku.colour] : [] }] : []);
-const orderView = (order: any, windowDays: number) => {
+// spots: where the shopper put their own pictures (printDetails)
+const orderView = (order: any, windowDays: number, spots: Map<number, any>) => {
   const shipments = salesOnly(order).map(shipmentView);
   const items = order.items.map((i: any) => {
     const delivered = shipments.find((s: any) => s.itemIds.includes(i.orderItemId))?.deliveredAt;
     return {
-      orderItemId: i.orderItemId, listingId: i.listingId, title: i.designTitleSnap, variant: json(i.variantSnap), status: i.status, price: Number(i.unitPrice), image: imageOf(i.listing?.design), ...photoOf(i.sku),
+      orderItemId: i.orderItemId, listingId: i.listingId, title: i.designTitleSnap, variant: json(i.variantSnap), status: i.status, price: Number(i.unitPrice), image: imageOf(i.listing?.design), ...photoOf(i.sku), spot: spots.get(i.orderItemId)?.spot || null,
       canCancel: ["confirmed", "pending_payment"].includes(i.status),
       canReturn: i.status === "delivered" && Boolean(delivered) && Date.now() - +new Date(delivered) <= windowDays * 86400000,
     };
@@ -277,11 +281,12 @@ router.get("/orders", handle(async (req) => {
   const customer = await requireCustomer(req);
   const m = pod(req.sequelize);
   const [orders, days] = await Promise.all([m.Order.findAll({ where: { customerId: customer.customerId, isRemoved: false }, include: orderIncludes(m), order: [["orderId", "DESC"]], limit: 50 }), returnDays(req.sequelize)]);
-  return { data: orders.map((o: any) => orderView(o, days)) };
+  const spots = await spotsOf(req, orders);
+  return { data: orders.map((o: any) => orderView(o, days, spots)) };
 }));
 router.get("/orders/:number", handle(async (req) => {
   const customer = await requireCustomer(req);
-  return { data: orderView(await ownOrder(req, customer), await returnDays(req.sequelize)) };
+  return { data: await oneOrder(req, customer) };
 }));
 
 const itemIdsOf = (value: unknown): number[] => {
@@ -295,7 +300,7 @@ router.post("/orders/:number/cancel", limit(20), handle(async (req) => {
   const itemIds = itemIdsOf(req.body?.itemIds);
   need(itemIds.every((id) => order.items.some((i: any) => i.orderItemId === id && ["confirmed", "pending_payment"].includes(i.status))), "Printing has started, so this can't be cancelled here. Please contact us.");
   await cancelUnits(req.sequelize, order.orderId, itemIds, { actorType: "customer", actorId: customer.customerId, reason: text(req.body.reason, 200) || "cancelled by customer" });
-  return { data: orderView(await ownOrder(req, customer), await returnDays(req.sequelize)) };
+  return { data: await oneOrder(req, customer) };
 }));
 
 // Sizes one item can be swapped for: same price and in stock.
@@ -324,7 +329,7 @@ router.post("/orders/:number/returns", limit(10), handle(async (req) => {
   });
   need(new Set(clean.map((l: any) => l.orderItemId)).size === clean.length, "Each item can be returned once");
   await createReturn(req.sequelize, order.orderId, clean, { type: "customer", id: customer.customerId });
-  return { status: 201, data: orderView(await ownOrder(req, customer), await returnDays(req.sequelize)) };
+  return { status: 201, data: await oneOrder(req, customer) };
 }));
 
 // POST /store/track { number, phone }: no sign-in, so only status, item names and city. The same answer for a wrong number or phone.

@@ -10,6 +10,7 @@ export default function useShowcase(piece: Omit<Piece, "art"> & { art?: string |
   const [models, setModels] = useState<string[]>([]);
   const { type, hex, art } = piece;
   const boxKey = JSON.stringify(piece.box);
+  const spotKey = JSON.stringify(piece.spot || null);
   const ready = Boolean(show && art && models.includes(type));
 
   useEffect(() => {
@@ -25,8 +26,8 @@ export default function useShowcase(piece: Omit<Piece, "art"> & { art?: string |
     return () => { gone = true; near.disconnect(); made?.dispose(); };
   }, []);
   useEffect(() => {
-    if (ready && art) show!.show({ type, hex, art, box: JSON.parse(boxKey) }).catch(() => setModels([]));
-  }, [show, ready, type, hex, art, boxKey]);
+    if (ready && art) show!.show({ type, hex, art, box: JSON.parse(boxKey), spot: JSON.parse(spotKey) }).catch(() => setModels([]));
+  }, [show, ready, type, hex, art, boxKey, spotKey]);
 
   return { canvas, ready, waiting: !show };
 }

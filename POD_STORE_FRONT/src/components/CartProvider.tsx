@@ -1,12 +1,15 @@
 "use client";
-// Cart kept in localStorage. One line per product and SKU: a SKU is a blank (e.g. Black, M) that many designs share.
+// Cart kept in localStorage. One line per product, SKU and position of an own picture: a SKU is a blank (e.g. Black, M) that many designs share.
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { storeApi } from "@/lib/store";
+import { placeOf, samePlace } from "@/lib/place";
 import { listSender } from "@/lib/track";
 import type { CartLine, Quote } from "@/lib/types";
 
-type LineKey = Pick<CartLine, "listingId" | "skuId">;
-const same = (a: LineKey, b: LineKey) => a.listingId === b.listingId && a.skuId === b.skuId;
+type LineKey = Pick<CartLine, "listingId" | "skuId" | "spot">;
+const same = (a: LineKey, b: LineKey) => a.listingId === b.listingId && a.skuId === b.skuId && samePlace(a.spot, b.spot);
+/** Tells cart lines apart in a list. */
+export const lineId = (i: LineKey) => [i.listingId, i.skuId, i.spot?.x, i.spot?.y, i.spot?.scale].join("-");
 
 interface Cart {
   items: CartLine[];
@@ -82,7 +85,7 @@ export const useQuote = (place?: { pincode: string; stateCode: string } | null, 
   const [quote, setQuote] = useState<Quote | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const body = JSON.stringify({ lines: items.map(({ listingId, skuId, qty, own }) => ({ listingId, skuId, qty, own })), couponCode: coupon, pincode: place?.pincode, stateCode: place?.stateCode });
+  const body = JSON.stringify({ lines: items.map(({ listingId, skuId, qty, own, spot }) => ({ listingId, skuId, qty, own, place: placeOf(spot) })), couponCode: coupon, pincode: place?.pincode, stateCode: place?.stateCode });
   useEffect(() => {
     if (!ready || !items.length) return;
     let stale = false;

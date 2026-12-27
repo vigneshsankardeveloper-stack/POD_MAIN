@@ -567,3 +567,8 @@ html[data-theme="dark"] .dash a.dash-kpi { color: var(--ink); }
 .print-art div { display: grid; justify-items: start; gap: 3px; white-space: normal; }
 .print-art small { color: var(--text-muted, inherit); }
 .print-art a { color: inherit; font-weight: 600; font-size: 0.8125rem; text-decoration: underline; }
+.print-art.placed { grid-template-columns: 96px 1fr; }
+.print-art .print-area { position: relative; display: block; justify-self: center; overflow: hidden; background: #efe5df; outline: 1px dashed #8a6d66; outline-offset: 2px; }
+.print-art .print-area img { position: absolute; width: auto; height: auto; max-width: none; padding: 0; border-radius: 0; background: none; translate: -50% -50%; }
+.print-art .print-cut { font-weight: 600; color: #a4540a; }
+html[data-theme="dark"] .print-art .print-cut { color: #f0b46a; }

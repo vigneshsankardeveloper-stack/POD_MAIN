@@ -476,6 +476,24 @@ h1, h2, .brand, .collection-text strong { font-weight: 600; letter-spacing: -0.0
 .make-bar .btn { flex: none; min-width: 180px; background: #fff3ec; color: var(--brand); }
 .make-bar .btn:not(:disabled):hover { background: #fff; }
 
+/* Move and resize an own picture (PlaceTool) */
+.make .make-move { min-height: 44px; padding: 0 20px; border: 1px solid var(--rose); border-radius: 999px; background: #fffdfb; color: var(--rose); font-weight: 600; }
+.make .make-move:hover { background: #fff3ec; }
+.placer { display: grid; gap: 14px; justify-items: start; width: 100%; padding: 18px; border-radius: 22px; background: #fffdfb; }
+.placer-area { position: relative; width: 100%; overflow: hidden; border-radius: 10px; outline: 2px dashed rgb(200 30 85 / 0.65); outline-offset: 3px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.placer-area:active { cursor: grabbing; }
+.placer-area:focus-visible { outline: 3px solid var(--rose); }
+.placer-area img { position: absolute; max-width: none; height: auto; translate: -50% -50%; pointer-events: none; }
+.placer-v, .placer-h { position: absolute; background: rgb(200 30 85 / 0.55); pointer-events: none; }
+.placer-v { left: 50%; top: 0; bottom: 0; width: 1px; }
+.placer-h { top: 50%; left: 0; right: 0; height: 1px; }
+.placer-size { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 420px; font-weight: 600; }
+.placer-size input { flex: 1; min-width: 0; height: 32px; accent-color: var(--rose); }
+.placer-size output { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+.placer-set { display: flex; flex-wrap: wrap; gap: 8px; }
+.placer-set button { min-height: 44px; padding: 0 16px; border: 1px solid var(--field); border-radius: 999px; background: #fff; color: inherit; font-weight: 500; }
+.placer-set button:hover { border-color: var(--rose); }
+
 /* Our Story */
 .saga-hero { position: relative; isolation: isolate; display: grid; align-items: center; min-height: clamp(520px, 43vw, 680px); overflow: hidden; border-radius: 36px; background: radial-gradient(48% 70% at 74% 50%, #fff6f1, transparent), linear-gradient(130deg, #fdeae5, #f4c0c7); }
 .saga-words { max-width: 52%; padding: 48px clamp(28px, 5vw, 76px); }
@@ -568,6 +586,7 @@ h1, h2, .brand, .collection-text strong { font-weight: 600; letter-spacing: -0.0
   .make-head { grid-template-columns: auto 72px 1fr; gap: 12px; padding: 12px 14px; }
   .make-head .mockup { width: 72px; }
   .make-picks { padding-left: 14px; padding-right: 14px; }
+  .placer { padding: 14px; }
   .make-bar { bottom: 10px; gap: 12px; padding: 10px 10px 10px 22px; }
   .make-bar strong { font-size: 1.0625rem; }
   .make-bar .btn { min-width: 0; padding-inline: 22px; }

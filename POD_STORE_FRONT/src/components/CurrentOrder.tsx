@@ -30,7 +30,7 @@ export default function CurrentOrder({ order }: { order: Order }) {
         </div>
       </div>
       <div className={`now-picture ${pictures.length > 1 ? "two" : ""}`}>
-        {pictures.map((i) => <Mockup key={i.orderItemId} baseImage={i.baseImage} printBox={i.printBox} art={i.image} alt={[i.title, i.variant?.productType, i.variant?.colour].filter(Boolean).join(", ")} />)}
+        {pictures.map((i) => <Mockup key={i.orderItemId} baseImage={i.baseImage} printBox={i.printBox} art={i.image} spot={i.spot} alt={[i.title, i.variant?.productType, i.variant?.colour].filter(Boolean).join(", ")} />)}
       </div>
       <OrderSteps order={order} />
       {open && <div className="now-updates"><Parcels parcels={order.shipments} /></div>}

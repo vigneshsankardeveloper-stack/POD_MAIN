@@ -41,17 +41,37 @@ export const fitInside = (area: { w: number; h: number }, art: { widthPx: number
   return { w: Math.round(art.widthPx * k), h: Math.round(art.heightPx * k) };
 };
 
+/** Where a shopper put their picture: x, y = its centre inside the print area (0–1), scale = its width / the area's width. */
+export interface Place { x: number; y: number; scale: number }
+/** Checks a position sent by the browser; null when none was sent (the picture is then whole and centred). */
+export const readPlace = (value: any): Place | null => {
+  if (value === undefined || value === null) return null;
+  const [x, y, scale] = [value.x, value.y, value.scale].map((n) => (typeof n === "number" ? Math.round(n * 10000) / 10000 : NaN));
+  need(x >= 0 && x <= 1 && y >= 0 && y <= 1 && scale >= 0.01 && scale <= 10, "The position of the picture is not valid. Please place it again.");
+  return { x, y, scale };
+};
+/** The placed artwork in mm: its size, the distance of its left and top edge from the print area's (negative: outside), and whether an edge is cut. */
+export const placedAt = (area: { w: number; h: number }, art: { widthPx: number; heightPx: number }, p: Place) => {
+  const w = p.scale * area.w;
+  const h = (w * art.heightPx) / art.widthPx;
+  const [left, top] = [p.x * area.w - w / 2, p.y * area.h - h / 2];
+  const mm = Math.round;
+  return { printMm: { w: mm(w), h: mm(h) }, leftMm: mm(left), topMm: mm(top), cut: left < -0.5 || top < -0.5 || left + w > area.w + 0.5 || top + h > area.h + 0.5 };
+};
+
 /** What ordered items are printed with: the artwork as it was when ordered (older orders: the design's artwork now), its size, and whether the shopper sent it. */
 export const printDetails = async (m: PodModels, orderItemIds: number[]) => {
   const items = orderItemIds.length ? await m.OrderItem.findAll({
-    where: { orderItemId: orderItemIds }, attributes: ["orderItemId", "listingId", "printFileKey", "printSpecId", "variantSnap"],
+    where: { orderItemId: orderItemIds }, attributes: ["orderItemId", "listingId", "printFileKey", "printSpecId", "placementId", "variantSnap"],
     include: [{ model: m.Listing, as: "listing", attributes: ["listingId", "designId"], include: [{ model: m.Design, as: "design", attributes: ["designId", "status", "originalDesignAssetId"] }] }],
   }) : [];
   const designIds = [...new Set(items.map((i: any) => i.listing?.designId).filter(Boolean))];
   const specIds = [...new Set(items.map((i: any) => i.printSpecId).filter(Boolean))];
-  const [assets, specs] = await Promise.all([
+  const placementIds = [...new Set(items.map((i: any) => i.placementId).filter(Boolean))];
+  const [assets, specs, placements] = await Promise.all([
     m.DesignAsset.findAll({ where: { designId: designIds }, raw: true }),
     m.PrintSpec.findAll({ where: { printSpecId: specIds }, raw: true }),
+    m.Placement.findAll({ where: { placementId: placementIds }, raw: true }),
   ]);
   return new Map<number, any>(items.map((i: any) => {
     const design = i.listing?.design;
@@ -59,10 +79,16 @@ export const printDetails = async (m: PodModels, orderItemIds: number[]) => {
     const spec: any = specs.find((s: any) => s.printSpecId === i.printSpecId);
     const variant = typeof i.variantSnap === "string" ? JSON.parse(i.variantSnap) : i.variantSnap;
     const area = printSize(spec, variant?.size);
+    // Only shoppers place their own pictures; the shop's designs are always whole and centred.
+    const own = design?.status === "custom";
+    const placement: any = own && area && asset ? placements.find((p: any) => p.placementId === i.placementId) : null;
+    const place = placement ? { x: Number(placement.x), y: Number(placement.y), scale: Number(placement.scale) } : null;
     return [i.orderItemId, {
-      storageKey: asset?.storageKey || null, mime: asset?.mime || null, own: design?.status === "custom",
+      storageKey: asset?.storageKey || null, mime: asset?.mime || null, own,
       widthPx: asset?.widthPx || null, heightPx: asset?.heightPx || null, method: spec?.printMethod || null,
       printMm: area && asset ? fitInside(area, asset) : null,
+      ...(place && placedAt(area!, asset, place)),
+      spot: place ? { ...place, ...area!, wrap: placement.view === "wrap" } : null,
     }];
   }));
 };

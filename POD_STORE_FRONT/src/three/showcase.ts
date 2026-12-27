@@ -1,19 +1,21 @@
 // The Customize studio in 3D: the chosen product on a round stage, swaying so the print stays in view until someone turns it by hand.
 import * as THREE from "three";
+import type { Spot } from "@/lib/types";
 import { buildFrame, buildMug, buildShirt, discard } from "./models";
 import { calm, createStage, createTurn } from "./stage";
 
-export interface Piece { type: string; hex: string; art: string; box: { x: number; y: number; w: number; h: number } | null }
+export interface Piece { type: string; hex: string; art: string; box: { x: number; y: number; w: number; h: number } | null; spot?: Spot | null }
 export const HAS_MODEL = ["mug", "frame", "t-shirt"];
 
 const FLOOR = -1.3;
-const build = ({ type, hex, art, box }: Piece) => (type === "mug" ? buildMug(hex, art) : type === "frame" ? buildFrame(hex, art) : buildShirt(hex, art, box || { x: 0.35, y: 0.25, w: 0.3, h: 0.42 }));
+const build = ({ type, hex, art, box, spot }: Piece) => (type === "mug" ? buildMug(hex, art, spot) : type === "frame" ? buildFrame(hex, art, spot) : buildShirt(hex, art, box || { x: 0.35, y: 0.25, w: 0.3, h: 0.42 }, spot));
 
 export function startShowcase(canvas: HTMLCanvasElement) {
   const still = calm();
   let now: { model: THREE.Group; age: number; lift: number; size: number } | undefined;
   let leaving: { model: THREE.Group; age: number; size: number } | undefined;
   let asked = 0;
+  let last: Piece | undefined;
 
   const stage = createStage(canvas);
   const turn = createTurn(canvas, stage.draw);
@@ -69,12 +71,17 @@ export function startShowcase(canvas: HTMLCanvasElement) {
   return {
     async show(piece: Piece) {
       const mine = ++asked;
+      // The same piece with the picture moved: only the print is drawn again, so it follows the hand.
+      const again = piece.spot && last?.spot && (["type", "hex", "art"] as const).every((k) => piece[k] === last![k]) && JSON.stringify([piece.box, piece.spot.w, piece.spot.h]) === JSON.stringify([last.box, last.spot.w, last.spot.h]);
+      if (again && now) { now.model.userData.paint(piece.spot); last = piece; stage.draw(); return; }
       const model = await build(piece);
       if (mine !== asked) return discard(model);
       model.traverse((o) => { if (o instanceof THREE.Mesh) { o.castShadow = !o.material.transparent; o.receiveShadow = true; } });
       const foot = new THREE.Box3().setFromObject(model).min.y;
       if (now) { if (leaving) discard(leaving.model); if (still) discard(now.model); else leaving = { model: now.model, age: 0, size: now.size }; }
       const size = piece.type === "mug" ? 1 : 1.16;
+      last = piece;
+      if (piece.spot) model.userData.paint(piece.spot);
       now = { model, age: 0, size, lift: piece.type === "t-shirt" ? 0.22 : FLOOR - foot * size };
       scene.add(model);
       stage.draw();

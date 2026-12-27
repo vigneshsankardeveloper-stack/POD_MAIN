@@ -166,7 +166,7 @@ export default function FulfilmentPage() {
       headerActions={switcher}
       rowActions={(row, reload) => (
         <>
-          {canEdit &&
+          {canEdit && row.orderItem?.status !== "cancelled" &&
             (NEXT_JOB[row.status] || []).map((to: any) => (
               <button key={to} type="button" className={`btn btn-sm btn-pill ${to === "qc_fail" ? "btn-danger" : "btn-outline"}`} disabled={busy === `j${row.printJobId}`} onClick={() => act(`j${row.printJobId}`, "Job updated", () => api(`/admin/print-jobs/${row.printJobId}/status`, { method: "PUT", body: { status: to } }), reload)}>
                 {words(to)}
@@ -181,7 +181,7 @@ export default function FulfilmentPage() {
         { key: "attempt", label: "Attempt" },
         { key: "partner", label: "Partner", sortValue: (row) => row.partner?.name, render: (row) => row.partner?.name || "—" },
         { key: "queuedAt", label: "Queued", render: (row) => when(row.queuedAt) },
-        { key: "status", label: "Status", render: (row) => <>{row.orderItem?.flag && <span className="badge">{words(row.orderItem.flag)}</span>} <StatusChip value={row.status} /></> },
+        { key: "status", label: "Status", render: (row) => <>{row.orderItem?.flag && <span className="badge">{words(row.orderItem.flag)}</span>} <StatusChip value={row.orderItem?.status === "cancelled" ? "cancelled" : row.status} /></> },
       ]}
     />
   );

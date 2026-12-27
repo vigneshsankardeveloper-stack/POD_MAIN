@@ -205,7 +205,7 @@ export const buyableStyles = async (m: PodModels, listing: any) => {
         .filter((s: any) => colourIds.has(s.styleColourId))
         .map((s: any) => ({ skuId: s.skuId, styleColourId: s.styleColourId, size: s.size, stockStatus: s.stockStatus, restockEta: s.restockEta, printMm: printSize(style.printSpecs?.[0], s.size), ...resolvePrice({ override, style, sku: s }) }));
       const box = area && (typeof area.defaultBox === "string" ? JSON.parse(area.defaultBox) : area.defaultBox);
-      return { productStyleId: style.productStyleId, name: style.name, sizeChart: style.sizeChart, image: styleImage, printBox: box || null, colours, skus, ...resolvePrice({ override, style }) };
+      return { productStyleId: style.productStyleId, name: style.name, sizeChart: style.sizeChart, image: styleImage, printBox: box || null, wrap: area?.view === "wrap", colours, skus, ...resolvePrice({ override, style }) };
     })
     .filter((s: any) => s.skus.length > 0);
 };

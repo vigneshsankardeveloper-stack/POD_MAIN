@@ -120,7 +120,7 @@ export default function Account({ contact }: { contact: boolean }) {
                 const canReturn = o.items.some((i) => i.canReturn);
                 return (
                   <li key={o.number}>
-                    <Mockup lazy className="thumb" baseImage={first?.baseImage} printBox={first?.printBox} art={first?.image} alt="" />
+                    <Mockup lazy className="thumb" baseImage={first?.baseImage} printBox={first?.printBox} art={first?.image} spot={first?.spot} alt="" />
                     <div><strong>{first ? [first.title, first.variant?.productType].filter(Boolean).join(" ") : "Order"}{o.items.length > 1 && ` and ${o.items.length - 1} more`}</strong><span className="muted">{o.number}, {dayShort(o.placedAt)}</span></div>
                     <div className={DELIVERED.has(o.status) ? "ok" : ""}><strong>{statusText(o.status)}{delivered && DELIVERED.has(o.status) && ` ${dayShort(delivered)}`}</strong>{canReturn && delivered && <span className="muted">Return by {dayShort(new Date(+new Date(delivered) + o.returnDays * 86400000).toISOString())}</span>}</div>
                     <strong>{rupees(o.total)}</strong>

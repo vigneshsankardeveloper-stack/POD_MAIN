@@ -6,6 +6,7 @@ import { rupees, storeApi } from "@/lib/store";
 import type { Order } from "@/lib/types";
 import { useAccount } from "./AccountProvider";
 import Icon from "./Icon";
+import Mockup from "./Mockup";
 import OrderSteps from "./OrderSteps";
 import Parcels from "./Parcels";
 import ReturnForm from "./ReturnForm";
@@ -59,7 +60,7 @@ export default function OrderView({ number, placed }: { number: string; placed: 
           <ul className="units">
             {order.items.map((i) => (
               <li key={i.orderItemId}>
-                <span className="line-thumb">{i.image && <img src={i.image} alt="" />}</span>
+                {i.spot ? <Mockup className="line-thumb" baseImage={i.baseImage} printBox={i.printBox} art={i.image} spot={i.spot} alt="" /> : <span className="line-thumb">{i.image && <img src={i.image} alt="" />}</span>}
                 <div><strong>{i.title}</strong><div className="muted small">{i.variant && [i.variant.productType, i.variant.colour, i.variant.size].filter(Boolean).join(", ")}</div><span className="status">{statusText(i.status)}</span></div>
                 <span>{rupees(i.price)}</span>
                 {i.canCancel && order.items.length > 1 && <button type="button" className="link small" disabled={busy} onClick={() => cancel([i.orderItemId])} aria-label={`Cancel ${i.title}, ${i.variant?.productType}`}>Cancel</button>}

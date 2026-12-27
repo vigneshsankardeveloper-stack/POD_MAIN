@@ -29,6 +29,12 @@
 .btn-soft, .btn-soft:not(:disabled):hover { background: var(--stone); color: var(--brand-dark); }
 .btn-soft:not(:disabled):hover { background: var(--stone-dark); }
 .search, .select, .form input, .form select, .coupon input, .chip, .btn-quiet, .btn-quiet:not(:disabled):hover, .stepper { background-color: #fff; }
+/* Dropdowns: our own arrow, as far from the right edge as the text is from the left. */
+.select, .form select {
+  -webkit-appearance: none; appearance: none; padding-right: 38px; text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%235c1a29' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center;
+}
 .btn-quiet:not(:disabled):hover, .choice.on, .size-guide tr.on td { background: var(--stone); }
 .chip.on { background-color: var(--brand); }
 .status { background: var(--stone); }

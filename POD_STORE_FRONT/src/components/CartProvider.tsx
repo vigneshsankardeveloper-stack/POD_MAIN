@@ -82,7 +82,7 @@ export const useQuote = (place?: { pincode: string; stateCode: string } | null, 
   const [quote, setQuote] = useState<Quote | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const body = JSON.stringify({ lines: items.map(({ listingId, skuId, qty }) => ({ listingId, skuId, qty })), couponCode: coupon, pincode: place?.pincode, stateCode: place?.stateCode });
+  const body = JSON.stringify({ lines: items.map(({ listingId, skuId, qty, own }) => ({ listingId, skuId, qty, own })), couponCode: coupon, pincode: place?.pincode, stateCode: place?.stateCode });
   useEffect(() => {
     if (!ready || !items.length) return;
     let stale = false;

@@ -12,7 +12,7 @@ import { paymentProvider } from "../services/adapters";
 import { customerOf, requireCustomer, sendCode, signIn, signOut, verifyCode } from "../services/customerAuth";
 import { saveMedia } from "../utils/mediaFiles";
 import { customerPhotos } from "../utils/userPhotos";
-import { mockupOf } from "./store";
+import { artworkUrl, mockupOf } from "./store";
 
 const router = express.Router();
 const MAX_LINES = 50;
@@ -21,7 +21,7 @@ const MAX_ADDRESSES = 10;
 const onlineReady = () => paymentProvider.name !== "fake";
 
 // Requests per IP per minute for one group of routes, kept in memory.
-const limit = (max: number) => {
+export const limit = (max: number) => {
   let start = 0;
   let hits = new Map<string, number>();
   return (req: Req, res: Response, next: NextFunction) => {
@@ -136,16 +136,19 @@ router.delete("/addresses/:id", handle(async (req) => {
 // ---- Cart totals and checkout ----
 const readLines = (value: unknown): OrderLine[] => {
   need(Array.isArray(value) && value.length && value.length <= MAX_LINES, "Your cart is empty");
-  return value.map((l: any) => ({ listingId: Number(l?.listingId) || 0, skuId: Number(l?.skuId) || 0, qty: Number(l?.qty) }));
+  return value.map((l: any) => ({ listingId: Number(l?.listingId) || 0, skuId: Number(l?.skuId) || 0, qty: Number(l?.qty), own: l?.own ? String(l.own) : null }));
 };
 
 const COD_REASONS: Record<string, string> = {
   cod_disabled: "Cash on delivery isn't available right now.",
-  over_max_value: "This order is above the limit for cash on delivery.",
-  first_order_over_limit: "This is above the cash on delivery limit for a first order.",
   too_many_open_cod_orders: "You already have cash on delivery orders on the way. Please wait until they arrive.",
 };
-const codMessage = (hits: string[]) => hits.map((h) => COD_REASONS[h]).find(Boolean) || "Cash on delivery isn't available for this order.";
+const codMessage = (hits: string[], settings: { get: (key: string) => unknown }) => {
+  const upTo = (key: string) => `₹${(Number(settings.get(key)) / 100).toLocaleString("en-IN")}`;
+  if (hits.includes("first_order_over_limit")) return `Cash on delivery is for first orders up to ${upTo("cod.firstOrderMax")}. Please take something out of your cart.`;
+  if (hits.includes("over_max_value")) return `Cash on delivery is for orders up to ${upTo("cod.maxValue")}. Please take something out of your cart.`;
+  return hits.map((h) => COD_REASONS[h]).find(Boolean) || "Cash on delivery isn't available for this order.";
+};
 
 // POST /store/quote { lines, couponCode?, pincode?, stateCode? }: what the cart costs now. Works before sign-in; a line that can no longer be bought is
 // reported and left out of the totals. COD is only decided once the shopper and pincode are known.
@@ -160,10 +163,10 @@ router.post("/quote", limit(120), handle(async (req) => {
   const checked = await Promise.all(lines.map(async (line) => {
     try {
       const { units } = await price([line]);
-      return { ...line, price: units[0].unitPrice, error: null };
+      return { listingId: line.listingId, skuId: line.skuId, qty: line.qty, price: units[0].unitPrice, error: null };
     } catch (error) {
       if (!error.status || error.status >= 500) throw error;
-      return { ...line, price: null, error: "This is no longer available. Please remove it." };
+      return { listingId: line.listingId, skuId: line.skuId, qty: line.qty, price: null, error: "This is no longer available. Please remove it." };
     }
   }));
   const good = lines.filter((_, i) => !checked[i].error);
@@ -193,7 +196,7 @@ router.post("/quote", limit(120), handle(async (req) => {
       coupon,
       couponError,
       freeShippingFrom: result.totals.shippingFee > 0 && next ? next : null,
-      cod: { fee: settings.codFee, allowed: result.cod.allowed, message: result.cod.allowed ? null : codMessage(result.cod.ruleHits) },
+      cod: { fee: settings.codFee, allowed: result.cod.allowed, message: result.cod.allowed ? null : codMessage(result.cod.ruleHits, settings) },
     },
   };
 }));
@@ -214,7 +217,7 @@ router.post("/orders", limit(10), handle(async (req) => {
   const couponCode = text(req.body.couponCode, 40) || null;
   if (paymentMethod === "cod") {
     const { cod } = await quote(req.sequelize, { lines, couponCode, customer, phone: customer.phone, address, method: "cod" });
-    need(cod.allowed, codMessage(cod.ruleHits), 422);
+    need(cod.allowed, codMessage(cod.ruleHits, settings), 422);
   }
   // The key carries the customer, so one shopper can never be handed another's order.
   const { order } = await createOrder(req.sequelize, { phone: customer.phone, name: address.name, email: email || customer.email, address, lines, couponCode, paymentMethod, idempotencyKey: `${customer.customerId}:${idempotencyKey}`, source: "store" }, { type: "customer", id: customer.customerId });
@@ -226,7 +229,7 @@ router.post("/orders", limit(10), handle(async (req) => {
 const json = (value: any) => { try { return typeof value === "string" ? JSON.parse(value) : value; } catch { return null; } };
 const COUNTS_AS_CANCELLED = new Set(["cancelled", "expired"]);
 const orderIncludes = (m: ReturnType<typeof pod>) => [
-  { model: m.OrderItem, as: "items", include: [{ model: m.Listing, as: "listing", attributes: ["listingId", "designId"], include: [{ model: m.Design, as: "design", attributes: ["designId", "status", "originalDesignAssetId"] }] },
+  { model: m.OrderItem, as: "items", include: [{ model: m.Listing, as: "listing", attributes: ["listingId", "designId"], include: [{ model: m.Design, as: "design", attributes: ["designId", "slug", "status", "originalDesignAssetId"] }] },
     // the blank in the colour that was bought, for the picture
     { model: m.Sku, as: "sku", attributes: ["skuId"], include: [{ model: m.ProductStyle, as: "style", attributes: ["productStyleId", "imageKey"], include: [{ model: m.PrintArea, as: "printAreas", attributes: ["view", "defaultBox"], where: { isRemoved: false, isActive: true }, required: false }] }, { model: m.StyleColour, as: "colour", attributes: ["styleColourId", "imageKey"] }] },
   ] },
@@ -240,7 +243,7 @@ const shipmentView = (s: any) => ({
   history: (s.tracking || []).map((t: any) => ({ status: t.status, location: t.location, at: t.occurredAt })).sort((a: any, b: any) => +new Date(a.at) - +new Date(b.at)),
 });
 const salesOnly = (order: any) => (order.shipments || []).filter((s: any) => s.direction === "forward" && s.status !== "cancelled");
-const imageOf = (design: any) => (design?.status === "published" && design.originalDesignAssetId ? `/api/store/designs/${design.designId}/artwork?v=${design.originalDesignAssetId}` : null);
+const imageOf = (design: any) => (["published", "custom"].includes(design?.status) ? artworkUrl(design) : null);
 
 const photoOf = (sku: any) => mockupOf({}, sku?.style ? [{ productStyleId: sku.style.productStyleId, imageKey: sku.style.imageKey, printAreas: sku.style.printAreas, colours: sku.colour ? [sku.colour] : [] }] : []);
 const orderView = (order: any, windowDays: number) => {

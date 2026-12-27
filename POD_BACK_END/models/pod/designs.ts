@@ -13,7 +13,8 @@ export default (sequelize: Sequelize) => {
     slug: { type: STRING(120), allowNull: false, unique: true },
     title: { type: STRING(60), allowNull: false },
     story: { type: TEXT },
-    status: { type: STRING(12), allowNull: false, defaultValue: "draft", validate: { isIn: [["draft", "published", "unpublished"]] } },
+    // custom: a picture a shopper uploaded to print (services/artwork.ts); private, never published
+    status: { type: STRING(12), allowNull: false, defaultValue: "draft", validate: { isIn: [["draft", "published", "unpublished", "custom"]] } },
     publishAt: { type: DATE },
     publishedAt: { type: DATE },
     unpublishedAt: { type: DATE },

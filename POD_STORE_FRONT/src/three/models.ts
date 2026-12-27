@@ -29,7 +29,8 @@ export async function buildMug(hex: string, art: string): Promise<THREE.Group> {
   const handle = new THREE.TubeGeometry(bend, 72, 0.115, 20);
   handle.scale(1, 1, 1.45);
   g.add(new THREE.Mesh(handle, body));
-  const h = 1.72;
+  // The print area is 200 × 85 mm; a wider picture gets lower, not longer.
+  const h = Math.min(1.72, (1.72 * 200) / 85 / shape(map));
   const angle = h * shape(map);
   const print = new THREE.Mesh(new THREE.CylinderGeometry(1.004, 1.004, h, 48, 1, true, -angle / 2, angle), new THREE.MeshPhysicalMaterial({ map, transparent: true, depthWrite: false, ...glaze }));
   print.position.y = -0.06;
@@ -50,7 +51,7 @@ export async function buildFrame(hex: string, art: string): Promise<THREE.Group>
   const paper = new THREE.Mesh(new THREE.BoxGeometry((w - side) * 2.04, (h - side) * 2.02, 0.04), new THREE.MeshStandardMaterial({ color: "#fffdf8", roughness: 0.9 }));
   paper.position.z = -0.03;
   g.add(paper);
-  const pw = 1.02;
+  const pw = Math.min(1.02, 2.2 * shape(map)); // a very tall picture stays on the paper
   const print = new THREE.Mesh(new THREE.PlaneGeometry(pw, pw / shape(map)), new THREE.MeshStandardMaterial({ map, transparent: true, depthWrite: false, roughness: 0.9 }));
   print.position.z = -0.008;
   g.add(print);

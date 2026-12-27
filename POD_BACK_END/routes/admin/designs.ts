@@ -46,7 +46,7 @@ const requirePublishRight = async (req: Req, res: Response, next: NextFunction) 
 const slugify = (s: any) => String(s || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 100);
 
 const loadDesign = async (m: PodModels, id: number | string, transaction?: Transaction) => {
-  const design = await m.Design.findOne({ where: { designId: id, isRemoved: false }, transaction });
+  const design = await m.Design.findOne({ where: { designId: id, isRemoved: false, status: { [Op.ne]: "custom" } }, transaction });
   need(design, "Design not found", 404);
   return design;
 };
@@ -56,7 +56,7 @@ const studioView = async (req: Req, id: number) => {
   const m = pod(req.sequelize);
   const settings = await getSettings(req.sequelize);
   const design = await m.Design.findOne({
-    where: { designId: id, isRemoved: false },
+    where: { designId: id, isRemoved: false, status: { [Op.ne]: "custom" } },
     include: [
       { model: m.DesignAsset, as: "assets" },
       { model: m.Tag, as: "tags", through: { attributes: [] } },
@@ -83,8 +83,8 @@ const studioView = async (req: Req, id: number) => {
 
 router.get("/", read, handle(async (req) => {
   const m = pod(req.sequelize);
-  const where: Record<string | symbol, any> = { isRemoved: false };
-  if (req.query.status) where.status = req.query.status;
+  // Shoppers' own designs belong to their orders, not to the catalogue.
+  const where: Record<string | symbol, any> = { isRemoved: false, status: req.query.status && req.query.status !== "custom" ? req.query.status : { [Op.ne]: "custom" } };
   if (req.query.search) where[Op.or] = [{ title: { [Op.like]: `%${req.query.search}%` } }, { slug: { [Op.like]: `%${req.query.search}%` } }];
   const include = [
     { model: m.Tag, as: "tags", through: { attributes: [] }, attributes: ["tagId", "name"], ...(req.query.tagId ? { where: { tagId: req.query.tagId } } : {}) },
@@ -203,7 +203,7 @@ router.get("/:id/asset", read, handle(async (req, res) => {
 router.post("/:id/suggest-details", write, handle(async (req) => {
   const m = pod(req.sequelize);
   const design = await m.Design.findOne({
-    where: { designId: req.params.id, isRemoved: false },
+    where: { designId: req.params.id, isRemoved: false, status: { [Op.ne]: "custom" } },
     include: [
       { model: m.Tag, as: "tags", attributes: ["name"], through: { attributes: [] } },
       { model: m.Listing, as: "listings", where: { isRemoved: false, enabled: true }, required: false, include: [{ model: m.ProductType, as: "productType", attributes: ["name"] }] },
@@ -440,7 +440,7 @@ router.post("/:id/schedule", write, requirePublishRight, handle(async (req) => {
 router.post("/:id/duplicate", write, handle(async (req) => {
   const m = pod(req.sequelize);
   const copy = await req.sequelize.transaction(async (transaction) => {
-    const src = await m.Design.findOne({ where: { designId: req.params.id, isRemoved: false }, include: [{ model: m.Listing, as: "listings", where: { isRemoved: false }, required: false, include: [{ model: m.ListingPrice, as: "prices" }, { model: m.ListingColour, as: "colours" }, { model: m.Placement, as: "placements", where: { isCurrent: true }, required: false }] }], transaction });
+    const src = await m.Design.findOne({ where: { designId: req.params.id, isRemoved: false, status: { [Op.ne]: "custom" } }, include: [{ model: m.Listing, as: "listings", where: { isRemoved: false }, required: false, include: [{ model: m.ListingPrice, as: "prices" }, { model: m.ListingColour, as: "colours" }, { model: m.Placement, as: "placements", where: { isCurrent: true }, required: false }] }], transaction });
     need(src, "Design not found", 404);
     let slug = `${src.slug}-copy`;
     for (let n = 2; await m.Design.findOne({ where: { slug }, transaction }); n += 1) slug = `${src.slug}-copy-${n}`;
@@ -556,7 +556,7 @@ router.delete("/:id", write, handle(async (req) => {
 // Scheduled publish job (cronJobs): publishes drafts/unpublished designs whose publishAt has passed.
 const runScheduledPublish = async (sequelize: Sequelize) => {
   const m = pod(sequelize);
-  const due = await m.Design.findAll({ where: { isRemoved: false, status: { [Op.ne]: "published" }, publishAt: { [Op.lte]: new Date() } } });
+  const due = await m.Design.findAll({ where: { isRemoved: false, status: { [Op.in]: ["draft", "unpublished"] }, publishAt: { [Op.lte]: new Date() } } });
   let published = 0;
   for (const design of due) {
     try {

@@ -57,7 +57,7 @@ export default function StoryPage({ page, products }: { page: ContentPage; produ
         <div className="tale-words">
           <h2 id="end-title">Now it is your turn to begin</h2>
           <p>Choose a design, put it on something you use every day, and turn it round in 3D before you order.</p>
-          <Link href="/#customize" className="tale-more"><span>Customize yours</span> <LineIcon name="right" size={18} /></Link>
+          <Link href="/customize" className="tale-more"><span>Customize yours</span> <LineIcon name="right" size={18} /></Link>
         </div>
       </section>
     </div>

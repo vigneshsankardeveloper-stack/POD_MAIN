@@ -227,7 +227,10 @@ router.get("/reports/:report", requireReport, handle(async (req, res) => {
     const designs = await m.Design.findAll({ where: { isRemoved: false }, include: [{ model: m.Listing, as: "listings", attributes: ["listingId"] }] });
     const stats = await m.ListingDailyStat.findAll({ where: { day: { [Op.between]: [from.toISOString().slice(0, 10), to.toISOString().slice(0, 10)] } }, raw: true });
     const items = await m.OrderItem.findAll({ where: { status: { [Op.in]: SOLD } }, include: [{ model: m.Order, as: "order", where: placed, attributes: [] }] });
-    const rows = designs.map((d) => {
+    // Every shopper's own design together, as one line.
+    const own = designs.filter((d) => d.status === "custom");
+    const groups: { title: string; status: string; listings: any[] }[] = [...designs.filter((d) => d.status !== "custom"), ...(own.length ? [{ title: "Customers' own designs", status: "custom", listings: own.flatMap((d) => d.listings) }] : [])];
+    const rows = groups.map((d) => {
       const listingIds = new Set(d.listings.map((l: any) => l.listingId));
       const s = stats.filter((x) => listingIds.has(x.listingId));
       const sold = items.filter((i) => listingIds.has(i.listingId));

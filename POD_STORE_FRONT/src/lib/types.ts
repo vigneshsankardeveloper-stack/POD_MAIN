@@ -38,6 +38,8 @@ export interface Sku extends Price {
   size: string;
   stockStatus: "in_stock" | "low" | "out";
   restockEta: string | null;
+  /** print area in millimetres, when known */
+  printMm?: { w: number; h: number } | null;
 }
 
 export type ChartRow = Record<string, string | undefined>;
@@ -87,6 +89,19 @@ export interface CartLine {
   photo?: string | null;
   printBox?: Box | null;
   qty: number;
+  /** the secret key of the shopper's own design; none for a Shunya design */
+  own?: string;
+}
+
+/** A picture the shopper uploaded (POD_BACK_END/services/artwork.ts). Whoever has the key can see and order it. */
+export interface OwnDesign {
+  key: string;
+  image: string;
+  width: number;
+  height: number;
+  seeThrough: boolean;
+  /** listing id by product type slug */
+  listings: Record<string, number>;
 }
 
 // ---- Content the admin manages (POD_BACK_END/routes/store-content.ts) ----

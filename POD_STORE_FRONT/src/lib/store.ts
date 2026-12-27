@@ -56,7 +56,7 @@ export async function storeApi<T>(path: string, { method = "GET", body }: { meth
   try {
     res = await fetch(`/api/store${path}`, {
       method,
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(body instanceof File ? 180000 : 30000),
       ...(body instanceof File ? { headers: { "Content-Type": body.type }, body } : body ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}),
     });
   } catch {
@@ -66,6 +66,9 @@ export async function storeApi<T>(path: string, { method = "GET", body }: { meth
   if (!res.ok) throw Object.assign(new Error(data.message || "Something went wrong"), { status: res.status });
   return data.data;
 }
+
+/** Pixels per inch when a picture is printed whole inside an area given in millimetres. */
+export const printDpi = (area: { w: number; h: number }, art: { width: number; height: number }) => Math.round(25.4 * Math.max(art.width / area.w, art.height / area.h));
 
 export const CATEGORIES = [
   { value: "", label: "All", icon: "storefront" },

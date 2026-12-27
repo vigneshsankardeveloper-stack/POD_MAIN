@@ -44,7 +44,7 @@ h1, h2, .brand, .collection-text strong { font-weight: 600; letter-spacing: -0.0
 .bar-link { position: relative; font-size: 0.9375rem; }
 .bar-link:hover, .bar-link[aria-expanded="true"] { text-decoration: none; color: var(--rose); }
 .bar-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: 5px; height: 2px; border-radius: 2px; background: var(--rose); scale: 0 1; transition: scale 0.3s; }
-.bar-link:hover::after, .bar-link[aria-expanded="true"]::after, .bar-link[aria-current]::after, body:has(#shop .toolbar) .bar-shop::after, body[data-at="customize"] .bar-link[href="/#customize"]::after { scale: 1 1; }
+.bar-link:hover::after, .bar-link[aria-expanded="true"]::after, .bar-link[aria-current]::after, body:has(#shop .toolbar) .bar-shop::after { scale: 1 1; }
 .shop-menu { left: 50%; translate: -50% 0; }
 .shop-all { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; margin-top: 14px; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 600; }
 .shop-all:hover { background: #1d5a43; }
@@ -378,7 +378,7 @@ h1, h2, .brand, .collection-text strong { font-weight: 600; letter-spacing: -0.0
 .tracked .now-steps small { font-size: 0.8125rem; }
 
 /* Shop filters, and the banner that opens wishlist, collections and questions */
-.toolbar .chip, .design .chip, .search, .select { border-radius: 999px; }
+.toolbar .chip, .design .chip, .make .chip, .search, .select { border-radius: 999px; }
 .search { padding-inline: 20px; }
 .select { padding-left: 18px; }
 .card .thumb, .past-orders .thumb { background: #e8e4e3; }
@@ -427,6 +427,54 @@ h1, h2, .brand, .collection-text strong { font-weight: 600; letter-spacing: -0.0
 .design-art img { position: absolute; z-index: 1; inset: 23%; width: 54%; height: 54%; }
 .design h1 { margin: 14px 0; font-size: clamp(2.4rem, 5vw, 4.4rem); line-height: 1.1; overflow-wrap: anywhere; }
 .design .chip { display: inline-grid; place-items: center; border-color: transparent; }
+
+/* Customize page: the design, then a 3D view beside the products, then a bar with the total. */
+.make { display: grid; gap: 28px; }
+.make h2 { display: flex; align-items: center; gap: 14px; margin: 0; color: var(--brand); font-size: clamp(1.375rem, 2vw, 1.75rem); }
+.make h2 b { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--brand); color: #fff; font-family: inherit; font-size: 1.0625rem; line-height: 1; }
+.make button { cursor: pointer; }
+.make-designs, .make-list { display: grid; gap: 18px; padding: clamp(20px, 2.6vw, 36px); border-radius: 32px; background: #fffdfb; box-shadow: 0 14px 34px -24px rgb(140 60 70 / 0.5); }
+.make-designs p, .make-list p { margin: 0; }
+.make-row { display: flex; flex-wrap: wrap; gap: 18px 22px; }
+.make-row > button, .make-own > button:first-child { display: grid; justify-items: center; align-content: start; gap: 10px; width: 116px; padding: 0; border: 0; background: none; color: inherit; font-size: 0.9375rem; font-weight: 600; line-height: 1.3; }
+.make-row span { display: grid; place-items: center; width: 116px; height: 116px; overflow: hidden; border-radius: 50%; background: #fdf3ef; box-shadow: 0 8px 20px -6px rgb(140 60 70 / 0.35); transition: scale 0.25s, box-shadow 0.25s; }
+.make-row img { display: block; width: 80px; height: 80px; object-fit: contain; }
+.make-row button:hover span { scale: 1.05; }
+.make-row [aria-pressed="true"] span { box-shadow: 0 0 0 4px #fffdfb, 0 0 0 6px var(--rose); }
+.make-upload span { border: 2px dashed var(--rose); background: linear-gradient(160deg, #fdeae5, #f4c0c7); box-shadow: none; }
+.make-wait { width: 40px; height: 40px; border: 3px solid rgb(200 30 85 / 0.25); border-top-color: var(--rose); border-radius: 50%; animation: make-turn 0.9s linear infinite; }
+@keyframes make-turn { to { rotate: 1turn; } }
+.make-own { position: relative; }
+.make .make-forget { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #fff; color: var(--brand); box-shadow: 0 4px 12px rgb(140 60 70 / 0.3); }
+.make-tip { padding: 12px 18px; border-radius: 16px; background: #fdeae5; }
+.make-products { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: 28px; }
+.make-view { position: sticky; top: 100px; display: grid; align-items: center; height: clamp(440px, 44vw, 600px); overflow: hidden; border-radius: 36px; background: radial-gradient(56% 56% at 50% 46%, #fff4f1, transparent), linear-gradient(150deg, #fdeae5, #f4c0c7); }
+.make-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; opacity: 0; transition: opacity 0.5s; }
+.make-view.live canvas { opacity: 1; }
+.make-view canvas:active { cursor: grabbing; }
+.make-view .mockup { width: min(82%, 440px); aspect-ratio: 1; margin: auto; border-radius: 28px; }
+.make-view .studio-hint { bottom: 18px; }
+.make-empty { width: min(60%, 320px); height: auto; margin: auto; opacity: 0.75; }
+.make-loading { min-height: 320px; border-radius: 24px; }
+.make-item { position: relative; border-radius: 24px; background: #fdf5f0; transition: background 0.25s, box-shadow 0.25s; }
+.make-item.on { background: #fdeae5; box-shadow: inset 0 0 0 2px var(--rose); }
+.make-head { display: grid; grid-template-columns: auto 92px 1fr; align-items: center; gap: 16px; padding: 14px 18px; cursor: pointer; }
+.make-head:has(:disabled) { cursor: default; opacity: 0.65; }
+.make input[type="checkbox"] { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--rose); }
+.make-head .mockup { width: 92px; aspect-ratio: 1; border-radius: 16px; }
+.make-head strong, .make-head small { display: block; }
+.make-head strong { font: 600 1.1875rem/1.3 var(--font-display), serif; color: var(--brand); }
+.make-head small { font-size: 1rem; }
+.make-see { position: absolute; right: 12px; top: 50%; min-height: 44px; padding: 0 10px; translate: 0 -50%; }
+.make-picks { display: grid; justify-items: start; gap: 14px; padding: 4px 18px 20px 58px; }
+.make-right { display: flex; gap: 14px; padding: 16px 18px; border-radius: 20px; background: #fdf5f0; cursor: pointer; }
+.make-right em { font-style: normal; }
+.make-bar { position: sticky; z-index: 5; bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 16px 14px 30px; border-radius: 999px; background: var(--brand); color: #fff3ec; box-shadow: 0 18px 40px -14px rgb(18 64 47 / 0.6); }
+.make-bar p { margin: 0; }
+.make-bar strong, .make-bar small { display: block; }
+.make-bar strong { font-size: 1.1875rem; }
+.make-bar .btn { flex: none; min-width: 180px; background: #fff3ec; color: var(--brand); }
+.make-bar .btn:not(:disabled):hover { background: #fff; }
 
 /* Our Story */
 .saga-hero { position: relative; isolation: isolate; display: grid; align-items: center; min-height: clamp(520px, 43vw, 680px); overflow: hidden; border-radius: 36px; background: radial-gradient(48% 70% at 74% 50%, #fff6f1, transparent), linear-gradient(130deg, #fdeae5, #f4c0c7); }
@@ -509,6 +557,20 @@ h1, h2, .brand, .collection-text strong { font-weight: 600; letter-spacing: -0.0
   .profile .saved { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
+  .make { gap: 18px; }
+  .make-row { flex-wrap: nowrap; gap: 14px; margin-inline: -20px; padding: 8px 20px 6px; overflow-x: auto; scrollbar-width: none; }
+  .make-row > button, .make-own > button:first-child { width: 92px; }
+  .make-row span { width: 92px; height: 92px; }
+  .make-row img { width: 62px; height: 62px; }
+  .make-row > * { flex: none; }
+  .make-products { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .make-view { position: relative; top: 0; height: 88vw; max-height: 420px; }
+  .make-head { grid-template-columns: auto 72px 1fr; gap: 12px; padding: 12px 14px; }
+  .make-head .mockup { width: 72px; }
+  .make-picks { padding-left: 14px; padding-right: 14px; }
+  .make-bar { bottom: 10px; gap: 12px; padding: 10px 10px 10px 22px; }
+  .make-bar strong { font-size: 1.0625rem; }
+  .make-bar .btn { min-width: 0; padding-inline: 22px; }
   .page-top { min-height: 0; margin-bottom: 20px; padding: 28px 22px 26px; border-radius: 26px; }
   .page-top::before { right: -112px; width: 212px; height: 212px; margin-top: -106px; }
   .page-top::after { right: -40px; width: 92px; }

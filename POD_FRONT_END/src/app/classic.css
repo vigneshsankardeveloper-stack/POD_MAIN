@@ -559,3 +559,11 @@ html[data-theme="dark"] .dash a.dash-kpi { color: var(--ink); }
   .dash-stock-bars small { font-size: 9.5px; letter-spacing: -0.03em; }
 }
 .pa-tag, html[data-theme="dark"] .pa-tag { background: #33343a; color: #fff; }
+
+/* The artwork of an ordered item (PrintArt) */
+.print-art { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 12px; min-width: 230px; }
+.print-art img, .print-none { width: 64px; height: 64px; padding: 5px; border-radius: 12px; background: #efe5df; object-fit: contain; }
+.print-none { display: grid; place-items: center; color: #6b5a58; }
+.print-art div { display: grid; justify-items: start; gap: 3px; white-space: normal; }
+.print-art small { color: var(--text-muted, inherit); }
+.print-art a { color: inherit; font-weight: 600; font-size: 0.8125rem; text-decoration: underline; }

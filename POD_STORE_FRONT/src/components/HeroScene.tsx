@@ -55,7 +55,7 @@ export default function HeroScene({ products }: { products: ProductSummary[] }) 
         <p className="eyebrow">Art • Mindfulness • You</p>
         <h1>Art you don’t <br />just see. <br />Art you <em>experience.</em></h1>
         <p>Explore the timeless beauty of Mandala art on everyday essentials.</p>
-        <div className="scene-go"><a href="#collections" className="btn">Explore Collections <LineIcon name="right" size={18} /></a><a href="#customize" className="btn btn-line">Customize yours</a></div>
+        <div className="scene-go"><a href="#collections" className="btn">Explore Collections <LineIcon name="right" size={18} /></a><Link href="/customize" className="btn btn-line">Customize yours</Link></div>
       </div>
       {mug && (
         <div className="scene-card">

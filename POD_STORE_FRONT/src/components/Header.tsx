@@ -20,10 +20,10 @@ export default function Header({ site, types }: { site: Site; types: ShopType[] 
   const path = usePathname();
   const links = [
     ...(site.hasCollections ? [["/collections", "Collections"]] : []),
-    ["/#customize", "Customize"],
+    ["/customize", "Customize"],
     ...(site.pages.some((p) => p.slug === "about") ? [["/pages/about", "Our Story"]] : []),
   ];
-  // The page you are on, or the part of the store it belongs to. home.css adds the shop list and Customize, which share the address of the home page.
+  // The page you are on, or the part of the store it belongs to. home.css adds the shop list, which shares the address of the home page.
   const at = (href: string) => (path === href ? "page" : path.startsWith(`${href}/`) ? "true" : undefined);
   const inShop = /^\/(product|art)\//.test(path);
   const { count } = useCart();

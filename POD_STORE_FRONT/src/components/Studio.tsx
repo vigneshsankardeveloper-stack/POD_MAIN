@@ -1,7 +1,7 @@
 "use client";
-// "Customize Your Art": choose a design, a product and a colour, turn it in 3D (src/three/showcase.ts), then open that very product. Everything shown is on sale.
+// "Customize Your Art": choose a design, a product and a colour, turn it in 3D (src/three/showcase.ts), then go on to the Customize page with that design. Everything shown is on sale.
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { LOOKS, onePerType, smallArt } from "@/lib/looks";
 import { rupees } from "@/lib/store";
 import type { ProductSummary } from "@/lib/types";
@@ -21,22 +21,12 @@ export default function Studio({ products }: { products: ProductSummary[] }) {
 
   const { canvas, ready: is3d, waiting } = useShowcase({ type: type?.slug || "", hex: pick?.hex || "#1c1c1c", art: piece?.image, box: piece?.printBox || null });
 
-  // While this section is in the middle of the screen, the menu bar marks Customize (home.css).
-  const section = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (!section.current) return;
-    const mark = (on: boolean) => { if (on) document.body.dataset.at = "customize"; else delete document.body.dataset.at; };
-    const seen = new IntersectionObserver((entries) => mark(entries[entries.length - 1].isIntersecting), { rootMargin: "-50% 0px -49% 0px" });
-    seen.observe(section.current);
-    return () => { seen.disconnect(); mark(false); };
-  }, []);
-
   if (!piece || !type) return null;
   const prices = (pick?.sizes || []).map((s) => s.price);
   const price = prices.length ? Math.min(...prices) : piece.price;
   const kind = type.name.toLowerCase().replace("t-shirt", "T-shirt");
   return (
-    <section ref={section} id="customize" className="home-block studio" aria-labelledby="studio-title">
+    <section id="customize" className="home-block studio" aria-labelledby="studio-title">
       <div className="studio-words">
         <p className="eyebrow">Interactive experience</p>
         <h2 id="studio-title">Customize <br />Your Art</h2>
@@ -60,7 +50,8 @@ export default function Studio({ products }: { products: ProductSummary[] }) {
             {piece.picks.map((c) => <button key={c.styleColourId} type="button" aria-pressed={c === pick} onClick={() => setColour(c.name)}><i style={{ background: c.hex }} />{c.name}</button>)}
           </div>
         )}
-        <Link href={`/product/${piece.listingId}`} className="btn">See this {kind} <LineIcon name="right" size={18} /></Link>
+        <Link href={`/customize?design=${piece.design}`} className="btn">Choose products <LineIcon name="right" size={18} /></Link>
+        <Link href="/customize?design=own" className="btn btn-quiet">Print your own</Link>
       </div>
     </section>
   );

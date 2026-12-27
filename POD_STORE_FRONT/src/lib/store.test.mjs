@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { alongside, arrange, bySize, percentOff } from "./store.ts";
+import { alongside, arrange, bySize, percentOff, printDpi } from "./store.ts";
 
 const p = (listingId, category, slug, price) => ({ listingId, price, productType: { category, slug }, colours: [], sizes: [], tags: [], design: "a" });
 const list = [p(1, "clothing", "tee", 200), p(2, "accessories", "mug", 100), p(3, "accessories", "frame", undefined), p(4, "accessories", "mug", 300)];
@@ -40,4 +40,9 @@ test("beside a product: its own design first, then designs sharing the most tags
   const { sameDesign, similar } = alongside([one, make(2, "b"), make(3, "c", "red", "blue"), make(4, "a"), make(5, "d", "red")], one);
   assert.deepEqual(sameDesign.map((x) => x.listingId), [4]);
   assert.deepEqual(similar.map((x) => x.listingId), [3, 5, 2]);
+});
+
+test("a picture's sharpness follows the side that fills the print area", () => {
+  assert.equal(printDpi({ w: 254, h: 254 }, { width: 1000, height: 500 }), 100);
+  assert.equal(printDpi({ w: 200, h: 85 }, { width: 900, height: 1200 }), 359);
 });

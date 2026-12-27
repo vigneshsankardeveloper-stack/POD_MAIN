@@ -12,6 +12,7 @@ import storeRoutes from "./store";
 import storeTrackingRoutes from "./store-tracking";
 import storeContentRoutes from "./store-content";
 import storeCustomerRoutes from "./store-customer";
+import storeOwnDesignRoutes from "./store-own-designs";
 import adminCatalogRoutes from "./admin/catalog";
 import adminDesignsRoutes from "./admin/designs";
 import adminOrdersRoutes from "./admin/orders";
@@ -39,6 +40,7 @@ router.use("/menus", menusRoutes);
 router.use("/store", storeTrackingRoutes);
 router.use("/store", storeRoutes);
 router.use("/store", storeContentRoutes);
+router.use("/store", storeOwnDesignRoutes);
 // Signed-in shoppers: cart totals, checkout, account, returns and tracking
 router.use("/store", storeCustomerRoutes);
 

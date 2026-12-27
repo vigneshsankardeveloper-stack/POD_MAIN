@@ -42,6 +42,7 @@ export default function CartPage() {
   }
 
   const lineOf = (i: CartLine) => quote?.lines.find((l) => l.listingId === i.listingId && l.skuId === i.skuId);
+  const pageOf = (i: CartLine) => (i.own ? "/customize?design=own" : `/product/${i.listingId}`);
   const gone = items.some((i) => lineOf(i)?.error);
   const toFree = quote?.totals && quote.freeShippingFrom ? quote.freeShippingFrom - (quote.totals.subtotal - quote.totals.discount) : 0;
 
@@ -53,9 +54,9 @@ export default function CartPage() {
         <div>
           {items.map((i) => (
             <div key={`${i.listingId}-${i.skuId}`} className="line">
-              <Link href={`/product/${i.listingId}`} tabIndex={-1} aria-hidden="true"><Mockup className="line-thumb" baseImage={i.photo} printBox={i.printBox} art={i.image} alt="" /></Link>
+              <Link href={pageOf(i)} tabIndex={-1} aria-hidden="true"><Mockup className="line-thumb" baseImage={i.photo} printBox={i.printBox} art={i.image} alt="" /></Link>
               <div className="line-info">
-                <Link href={`/product/${i.listingId}`} className="card-title">{i.title}</Link>
+                <Link href={pageOf(i)} className="card-title">{i.title}</Link>
                 <div className="muted small">{[i.productType, i.style?.replace(/\s/g, "") === i.size ? null : i.style, i.colour, i.size].filter(Boolean).join(" · ")}</div>
                 <button type="button" className="link small" aria-label={`Remove ${i.title}, ${i.productType}`} onClick={() => { remove(i); setRemoved(i); }}>Remove</button>
               </div>

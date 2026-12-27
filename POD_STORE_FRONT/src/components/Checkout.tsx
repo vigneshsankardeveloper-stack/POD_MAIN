@@ -62,7 +62,7 @@ export default function Checkout() {
       const { addressId, isDefault, ...fields } = address;
       const { number } = await storeApi<{ number: string }>("/orders", {
         method: "POST",
-        body: { lines: items.map(({ listingId, skuId, qty }) => ({ listingId, skuId, qty })), address: fields, couponCode: coupon || null, email: email.trim() || null, paymentMethod: "cod", idempotencyKey: key.current },
+        body: { lines: items.map(({ listingId, skuId, qty, own }) => ({ listingId, skuId, qty, own })), address: fields, couponCode: coupon || null, email: email.trim() || null, paymentMethod: "cod", idempotencyKey: key.current },
       });
       placed.current = true;
       router.replace(`/account/orders/${number}?placed=1`);
@@ -116,7 +116,7 @@ export default function Checkout() {
                 <form className="form" onSubmit={(e) => { e.preventDefault(); void place(); }}>
                   <label>Email for your invoice (optional)<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" spellCheck={false} maxLength={150} /></label>
                   {error && <p className="small error" role="alert">{error}</p>}
-                  <button className="btn" disabled={!canPlace || placing}>{placing ? "Placing your order…" : quote?.totals ? `Place order for ${rupees(quote.totals.grandTotal + cod.fee)}` : "Place order"}</button>
+                  <button className="btn" disabled={!canPlace || placing}>{placing ? "Placing your order…" : quote?.totals && cod.allowed ? `Place order for ${rupees(quote.totals.grandTotal + cod.fee)}` : "Place order"}</button>
                 </form>
               </>
             )}

@@ -12,22 +12,24 @@ import { sendProductImage } from "../utils/productImages";
 import { templateInputs, renderCached } from "../services/mockupRender";
 import { sendMedia, mediaUrl } from "../utils/mediaFiles";
 import { ROOT } from "../utils/paths";
+import { ownArtUrl, printSize } from "../services/artwork";
 import { runningNow } from "./store-content";
 
 const router = express.Router();
 const PRIVATE_DIR = path.join(ROOT, "private", "designs");
 
 const live = { isRemoved: false, isActive: true };
-const publishedDesign = (m: PodModels) => ({
+const publishedDesign = (m: PodModels, status: string | string[] = "published") => ({
   model: m.Design,
   as: "design",
   required: true,
-  where: { ...live, status: "published" } as Record<string | symbol, any>,
-  attributes: ["designId", "slug", "title", "story", "originalDesignAssetId", "seoTitle", "seoDescription"],
+  where: { ...live, status } as Record<string | symbol, any>,
+  attributes: ["designId", "slug", "status", "title", "story", "originalDesignAssetId", "seoTitle", "seoDescription"],
   include: [{ model: m.Tag, as: "tags", where: live, required: false, attributes: ["slug", "name"], through: { attributes: [] } }],
 });
 const tagsOf = (design: any) => (design.tags || []).map((t: any) => ({ slug: t.slug, name: t.name }));
-const artworkUrl = (design: any) => (design.originalDesignAssetId ? `/api/store/designs/${design.designId}/artwork?v=${design.originalDesignAssetId}` : null);
+// Own designs have no public address: theirs holds the secret key, so it is only sent to the shopper and to staff.
+export const artworkUrl = (design: any) => (design.status === "custom" ? ownArtUrl(design.slug) : design.originalDesignAssetId ? `/api/store/designs/${design.designId}/artwork?v=${design.originalDesignAssetId}` : null);
 
 // Only the sub types (styles) the listing is sold in; null/empty = all.
 const offeredStyles = (listing: any, styles: any) => {
@@ -61,7 +63,7 @@ const templatesFor = async (m: PodModels, productStyleIds: number[]) => {
 // Realistic render URL for a listing in a style × colour, or null without a template.
 const mockupUrl = (listing: any, templates: any, styleId: number, colourId: number, photoKey?: string | null) => {
   const t = templates.get(`${styleId}:${colourId}`);
-  return t && listing.design.originalDesignAssetId ? `/api/store/products/${listing.listingId}/mockup?style=${styleId}&colour=${colourId}&v=${t.mockupTemplateId}-${listing.design.originalDesignAssetId}-${encodeURIComponent(String(photoKey || "").split("/").pop()!.slice(0, 8))}` : null;
+  return t && listing.design?.status === "published" && listing.design.originalDesignAssetId ? `/api/store/products/${listing.listingId}/mockup?style=${styleId}&colour=${colourId}&v=${t.mockupTemplateId}-${listing.design.originalDesignAssetId}-${encodeURIComponent(String(photoKey || "").split("/").pop()!.slice(0, 8))}` : null;
 };
 
 // Pictures of ordered items in the colour that was bought, keyed by order item id (admin lists).
@@ -69,7 +71,7 @@ export const orderItemPictures = async (m: PodModels, orderItemIds: number[]) =>
   const items = await m.OrderItem.findAll({
     where: { orderItemId: orderItemIds }, attributes: ["orderItemId", "listingId"],
     include: [
-      { model: m.Listing, as: "listing", where: { ...live, enabled: true }, required: false, attributes: ["listingId"], include: [publishedDesign(m)] },
+      { model: m.Listing, as: "listing", where: { ...live, enabled: true }, required: false, attributes: ["listingId"], include: [publishedDesign(m, ["published", "custom"])] },
       { model: m.Sku, as: "sku", attributes: ["skuId", "productStyleId", "styleColourId"], include: [
         { model: m.ProductStyle, as: "style", attributes: ["productStyleId", "imageKey"], include: [{ model: m.PrintArea, as: "printAreas", where: live, required: false, attributes: ["view", "defaultBox"] }] },
         { model: m.StyleColour, as: "colour", attributes: ["styleColourId", "imageKey"] },
@@ -173,6 +175,41 @@ export const productCards = async (m: PodModels, query: Record<string, any>) => 
 // GET /store/products?category=clothing&q=lotus or ?ids=1,2 (the wishlist page)
 router.get("/products", handle(async (req) => ({ data: await productCards(pod(req.sequelize), req.query) })));
 
+// The styles, colours and sizes a listing sells, with prices. Also used for a blank product (a listing without a design).
+export const buyableStyles = async (m: PodModels, listing: any) => {
+  const allowedColours = new Set((listing.colours || []).map((c: any) => c.styleColourId));
+  const styles = await m.ProductStyle.findAll({
+    where: { ...live, productTypeId: listing.productTypeId },
+    attributes: ["productStyleId", "name", "slug", "defaultPrice", "defaultMrp", "sizeChart", "imageKey"],
+    include: [
+      { model: m.StyleColour, as: "colours", where: live, required: false, attributes: ["styleColourId", "name", "hex", "sort", "imageKey"] },
+      { model: m.PrintArea, as: "printAreas", where: live, required: false, attributes: ["view", "defaultBox"] },
+      { model: m.Sku, as: "skus", where: live, required: false, attributes: ["skuId", "styleColourId", "size", "sizeSurcharge", "stockStatus", "restockEta"] },
+      { model: m.PrintSpec, as: "printSpecs", where: { isCurrent: true }, required: false },
+    ],
+    order: [["productStyleId", "ASC"]],
+  });
+
+  const templates = await templatesFor(m, styles.map((st) => st.productStyleId));
+  return offeredStyles(listing, styles)
+    .map((style: any) => {
+      const override = listing.prices?.find((p: any) => p.productStyleId === style.productStyleId);
+      const styleImage = style.imageKey ? `/api/store/styles/${style.productStyleId}/image?v=${encodeURIComponent(style.imageKey.split("/").pop().slice(0, 12))}` : null;
+      const area = (style.printAreas || []).find((a: any) => a.view === "front") || (style.printAreas || []).find((a: any) => a.view === "wrap");
+      const colours = (style.colours || [])
+        .filter((c: any) => allowedColours.size === 0 || allowedColours.has(c.styleColourId))
+        .sort((a: any, b: any) => (a.sort || 0) - (b.sort || 0))
+        .map((c: any) => ({ styleColourId: c.styleColourId, name: c.name, hex: c.hex, image: c.imageKey ? `/api/store/styles/${style.productStyleId}/image?colour=${c.styleColourId}&v=${encodeURIComponent(c.imageKey.split("/").pop().slice(0, 12))}` : styleImage, mockup: mockupUrl(listing, templates, style.productStyleId, c.styleColourId, c.imageKey || style.imageKey) }));
+      const colourIds = new Set(colours.map((c: any) => c.styleColourId));
+      const skus = (style.skus || [])
+        .filter((s: any) => colourIds.has(s.styleColourId))
+        .map((s: any) => ({ skuId: s.skuId, styleColourId: s.styleColourId, size: s.size, stockStatus: s.stockStatus, restockEta: s.restockEta, printMm: printSize(style.printSpecs?.[0], s.size), ...resolvePrice({ override, style, sku: s }) }));
+      const box = area && (typeof area.defaultBox === "string" ? JSON.parse(area.defaultBox) : area.defaultBox);
+      return { productStyleId: style.productStyleId, name: style.name, sizeChart: style.sizeChart, image: styleImage, printBox: box || null, colours, skus, ...resolvePrice({ override, style }) };
+    })
+    .filter((s: any) => s.skus.length > 0);
+};
+
 // GET /store/products/:id: everything the product page needs to pick style, colour and size.
 router.get("/products/:id", handle(async (req) => {
   const m = pod(req.sequelize);
@@ -187,36 +224,7 @@ router.get("/products/:id", handle(async (req) => {
   });
   need(listing, "Product not found", 404);
 
-  const allowedColours = new Set((listing.colours || []).map((c: any) => c.styleColourId));
-  const styles = await m.ProductStyle.findAll({
-    where: { ...live, productTypeId: listing.productTypeId },
-    attributes: ["productStyleId", "name", "slug", "defaultPrice", "defaultMrp", "sizeChart", "imageKey"],
-    include: [
-      { model: m.StyleColour, as: "colours", where: live, required: false, attributes: ["styleColourId", "name", "hex", "sort", "imageKey"] },
-      { model: m.PrintArea, as: "printAreas", where: live, required: false, attributes: ["view", "defaultBox"] },
-      { model: m.Sku, as: "skus", where: live, required: false, attributes: ["skuId", "styleColourId", "size", "sizeSurcharge", "stockStatus", "restockEta"] },
-    ],
-    order: [["productStyleId", "ASC"]],
-  });
-
-  const templates = await templatesFor(m, styles.map((st) => st.productStyleId));
-  const outStyles = offeredStyles(listing, styles)
-    .map((style: any) => {
-      const override = listing.prices?.find((p: any) => p.productStyleId === style.productStyleId);
-      const styleImage = style.imageKey ? `/api/store/styles/${style.productStyleId}/image?v=${encodeURIComponent(style.imageKey.split("/").pop().slice(0, 12))}` : null;
-      const area = (style.printAreas || []).find((a: any) => a.view === "front") || (style.printAreas || []).find((a: any) => a.view === "wrap");
-      const colours = (style.colours || [])
-        .filter((c: any) => allowedColours.size === 0 || allowedColours.has(c.styleColourId))
-        .sort((a: any, b: any) => (a.sort || 0) - (b.sort || 0))
-        .map((c: any) => ({ styleColourId: c.styleColourId, name: c.name, hex: c.hex, image: c.imageKey ? `/api/store/styles/${style.productStyleId}/image?colour=${c.styleColourId}&v=${encodeURIComponent(c.imageKey.split("/").pop().slice(0, 12))}` : styleImage, mockup: mockupUrl(listing, templates, style.productStyleId, c.styleColourId, c.imageKey || style.imageKey) }));
-      const colourIds = new Set(colours.map((c: any) => c.styleColourId));
-      const skus = (style.skus || [])
-        .filter((s: any) => colourIds.has(s.styleColourId))
-        .map((s: any) => ({ skuId: s.skuId, styleColourId: s.styleColourId, size: s.size, stockStatus: s.stockStatus, restockEta: s.restockEta, ...resolvePrice({ override, style, sku: s }) }));
-      const box = area && (typeof area.defaultBox === "string" ? JSON.parse(area.defaultBox) : area.defaultBox);
-      return { productStyleId: style.productStyleId, name: style.name, sizeChart: style.sizeChart, image: styleImage, printBox: box || null, colours, skus, ...resolvePrice({ override, style }) };
-    })
-    .filter((s: any) => s.skus.length > 0);
+  const outStyles = await buyableStyles(m, listing);
 
   return {
     data: {

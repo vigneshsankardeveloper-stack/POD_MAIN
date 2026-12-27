@@ -9,6 +9,7 @@ import * as orders from "../../services/orders";
 import * as ful from "../../services/fulfilment";
 import * as shipping from "../../services/shipping";
 import { grossMargin } from "../../services/money";
+import { orderItemPictures } from "../store";
 
 const router = express.Router();
 router.use(authenticateToken());
@@ -34,13 +35,16 @@ router.get("/orders", requireMenu(ORDERS, "read"), handle(async (req) => {
   if (req.query.to) where.placedAt = { ...(where.placedAt || {}), [Op.lte]: new Date(`${req.query.to}T23:59:59`) };
   const rows = await m.Order.findAll({
     where,
-    include: [{ model: m.Customer, as: "customer", attributes: ["customerId", "name", "phone"] }, { model: m.OrderItem, as: "items", attributes: ["orderItemId", "status", "flag", "exchangeOfOrderItemId"] }, saleShipment(m)],
+    include: [{ model: m.Customer, as: "customer", attributes: ["customerId", "name", "phone"] }, { model: m.OrderItem, as: "items", attributes: ["orderItemId", "status", "flag", "exchangeOfOrderItemId", ...(req.query.pictures ? ["designTitleSnap", "variantSnap"] : [])] }, saleShipment(m)],
     order: [["orderId", "DESC"]],
     limit: Math.min(Number(req.query.limit) || 300, 1000),
   });
+  // ?pictures=1 (dashboard): each order's first item with its picture.
+  const pictures = req.query.pictures && rows.length <= 50 ? await orderItemPictures(m, rows.map((o) => o.items[0]?.orderItemId).filter(Boolean)) : null;
+  const firstItem = (o: any) => { const i = o.items[0]; return i ? { title: i.designTitleSnap, variant: i.variantSnap, ...pictures?.get(i.orderItemId) } : null; };
   return { data: rows.map((o) => {
     const [shipment = null] = o.shipments;
-    return { ...o.get({ plain: true }), units: o.items.length, flagged: o.items.some((i: any) => i.flag), items: undefined, shipments: undefined, shipment, shippingStatus: shipping.shippingStatusOf(o, o.items, shipment) };
+    return { ...o.get({ plain: true }), units: o.items.length, ...(pictures && { firstItem: firstItem(o) }), flagged: o.items.some((i: any) => i.flag), items: undefined, shipments: undefined, shipment, shippingStatus: shipping.shippingStatusOf(o, o.items, shipment) };
   }) };
 }));
 

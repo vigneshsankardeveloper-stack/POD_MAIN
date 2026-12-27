@@ -64,6 +64,26 @@ const mockupUrl = (listing: any, templates: any, styleId: number, colourId: numb
   return t && listing.design.originalDesignAssetId ? `/api/store/products/${listing.listingId}/mockup?style=${styleId}&colour=${colourId}&v=${t.mockupTemplateId}-${listing.design.originalDesignAssetId}-${encodeURIComponent(String(photoKey || "").split("/").pop()!.slice(0, 8))}` : null;
 };
 
+// Pictures of ordered items in the colour that was bought, keyed by order item id (admin lists).
+export const orderItemPictures = async (m: PodModels, orderItemIds: number[]) => {
+  const items = await m.OrderItem.findAll({
+    where: { orderItemId: orderItemIds }, attributes: ["orderItemId", "listingId"],
+    include: [
+      { model: m.Listing, as: "listing", where: { ...live, enabled: true }, required: false, attributes: ["listingId"], include: [publishedDesign(m)] },
+      { model: m.Sku, as: "sku", attributes: ["skuId", "productStyleId", "styleColourId"], include: [
+        { model: m.ProductStyle, as: "style", attributes: ["productStyleId", "imageKey"], include: [{ model: m.PrintArea, as: "printAreas", where: live, required: false, attributes: ["view", "defaultBox"] }] },
+        { model: m.StyleColour, as: "colour", attributes: ["styleColourId", "imageKey"] },
+      ] },
+    ],
+  });
+  const templates = await templatesFor(m, [...new Set(items.map((i: any) => i.sku?.productStyleId).filter(Boolean))] as number[]);
+  return new Map<number, any>(items.filter((i: any) => i.listing && i.sku?.style).map((i: any) => [i.orderItemId, {
+    ...mockupOf({}, [{ ...i.sku.style.get({ plain: true }), colours: i.sku.colour ? [i.sku.colour] : [] }]),
+    image: artworkUrl(i.listing.design),
+    mockupImage: mockupUrl(i.listing, templates, i.sku.productStyleId, i.sku.styleColourId, i.sku.colour?.imageKey || i.sku.style.imageKey),
+  }]));
+};
+
 // Lowest price across the listing's styles (with its own override where set).
 const fromPrice = (listing: any, styles: any) => {
   let best = null;
@@ -75,21 +95,20 @@ const fromPrice = (listing: any, styles: any) => {
   return best;
 };
 
-// GET /store/products?category=clothing&q=lotus or ?ids=1,2 (the wishlist page)
-router.get("/products", handle(async (req) => {
-  const m = pod(req.sequelize);
+// The shop's product cards (also used by the admin dashboard's best sellers).
+export const productCards = async (m: PodModels, query: Record<string, any>) => {
   const typeWhere: Record<string | symbol, any> = { ...live };
-  if (req.query.category) typeWhere.category = String(req.query.category);
+  if (query.category) typeWhere.category = String(query.category);
   const designInclude = publishedDesign(m);
-  if (req.query.q) {
+  if (query.q) {
     // Words in the title, or a tag
-    const like = { [Op.like]: `%${String(req.query.q).slice(0, 60)}%` };
+    const like = { [Op.like]: `%${String(query.q).slice(0, 60)}%` };
     const tags = await m.Tag.findAll({ where: { ...live, name: like }, attributes: ["tagId"], raw: true });
     const tagged = await m.DesignTag.findAll({ where: { ...live, tagId: tags.map((t: any) => t.tagId) }, attributes: ["designId"], raw: true });
     designInclude.where[Op.or] = [{ title: like }, { designId: tagged.map((t: any) => t.designId) }];
   }
 
-  const ids = req.query.ids === undefined ? null : String(req.query.ids).split(",").map(Number).filter((id) => Number.isInteger(id) && id > 0).slice(0, 200);
+  const ids = query.ids === undefined ? null : String(query.ids).split(",").map(Number).filter((id) => Number.isInteger(id) && id > 0).slice(0, 200);
 
   const listings = await m.Listing.findAll({
     where: { ...live, enabled: true, ...(ids ? { listingId: ids } : {}) },
@@ -114,33 +133,34 @@ router.get("/products", handle(async (req) => {
   });
 
   const templates = await templatesFor(m, [...new Set(listings.flatMap((l) => (l.productType.styles || []).map((st: any) => st.productStyleId)))]);
-  return {
-    data: listings.map((l) => {
-      const offered = offeredStyles(l, l.productType.styles || []);
-      const style = offered.find((st: any) => st.productStyleId === l.defaultProductStyleId) || offered[0];
-      const colourId = l.defaultStyleColourId || (style?.colours || [])[0]?.styleColourId;
-      // What can be bought now, for the shop's colour and size filters
-      const allowed = new Set((l.colours || []).map((c: any) => c.styleColourId));
-      const buyable = offered.flatMap((st: any) => (st.skus || []).filter((s: any) => s.stockStatus !== "out" && (!allowed.size || allowed.has(s.styleColourId))));
-      const colourIds = new Set(buyable.map((s: any) => s.styleColourId));
-      const colours = [...new Map(offered.flatMap((st: any) => st.colours || []).filter((c: any) => colourIds.has(c.styleColourId)).map((c: any) => [c.name, { name: c.name, hex: c.hex }])).values()];
-      return {
-        listingId: l.listingId,
-        title: l.design.title,
-        design: l.design.slug,
-        tags: tagsOf(l.design),
-        colours,
-        sizes: [...new Set(buyable.map((s: any) => s.size))],
-        inStock: buyable.length > 0,
-        productType: { name: l.productType.name, slug: l.productType.slug, category: l.productType.category },
-        image: artworkUrl(l.design),
-        ...mockupOf(l, offered),
-        mockupImage: style ? mockupUrl(l, templates, style.productStyleId, colourId, style.colours?.find((c: any) => c.styleColourId === colourId)?.imageKey || style.imageKey) : null,
-        ...fromPrice(l, offered),
-      };
-    }),
-  };
-}));
+  return listings.map((l) => {
+    const offered = offeredStyles(l, l.productType.styles || []);
+    const style = offered.find((st: any) => st.productStyleId === l.defaultProductStyleId) || offered[0];
+    const colourId = l.defaultStyleColourId || (style?.colours || [])[0]?.styleColourId;
+    // What can be bought now, for the shop's colour and size filters
+    const allowed = new Set((l.colours || []).map((c: any) => c.styleColourId));
+    const buyable = offered.flatMap((st: any) => (st.skus || []).filter((s: any) => s.stockStatus !== "out" && (!allowed.size || allowed.has(s.styleColourId))));
+    const colourIds = new Set(buyable.map((s: any) => s.styleColourId));
+    const colours = [...new Map(offered.flatMap((st: any) => st.colours || []).filter((c: any) => colourIds.has(c.styleColourId)).map((c: any) => [c.name, { name: c.name, hex: c.hex }])).values()];
+    return {
+      listingId: l.listingId,
+      title: l.design.title,
+      design: l.design.slug,
+      tags: tagsOf(l.design),
+      colours,
+      sizes: [...new Set(buyable.map((s: any) => s.size))],
+      inStock: buyable.length > 0,
+      productType: { name: l.productType.name, slug: l.productType.slug, category: l.productType.category },
+      image: artworkUrl(l.design),
+      ...mockupOf(l, offered),
+      mockupImage: style ? mockupUrl(l, templates, style.productStyleId, colourId, style.colours?.find((c: any) => c.styleColourId === colourId)?.imageKey || style.imageKey) : null,
+      ...fromPrice(l, offered),
+    };
+  });
+};
+
+// GET /store/products?category=clothing&q=lotus or ?ids=1,2 (the wishlist page)
+router.get("/products", handle(async (req) => ({ data: await productCards(pod(req.sequelize), req.query) })));
 
 // GET /store/products/:id: everything the product page needs to pick style, colour and size.
 router.get("/products/:id", handle(async (req) => {

@@ -11,6 +11,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { loadSite, loadTypes } from "@/lib/server";
 import "./globals.css";
+import "./classic.css";
 
 const display = Playfair_Display({ subsets: ["latin"], variable: "--font-display" });
 const sans = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-sans" });

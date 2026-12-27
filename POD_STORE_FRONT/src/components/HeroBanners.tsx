@@ -25,7 +25,7 @@ export default function HeroBanners({ rows }: { rows: Banner[] }) {
     return (
       <section className="hero">
         <img className="hero-sky" src="/hero/sky.webp" alt="" width={1920} height={1080} fetchPriority="high" />
-        <img className="hero-stage" src="/hero/stage.webp" alt="A framed print, a black T-shirt on a gold rail and a black mug with the lotus design, on a round stone stage above the clouds" width={1784} height={1451} fetchPriority="high" />
+        <img className="hero-stage" src="/classic/stage.webp" alt="A framed print, a black T-shirt on a gold rail and a black mug with the lotus design, on a round stone stage above the clouds" width={1784} height={1451} fetchPriority="high" />
         <div className="petals" aria-hidden="true">{[1, 2, 1, 2, 1, 2].map((n, i) => <img key={i} src={`/hero/petal-${n}.webp`} alt="" width={212} height={104} />)}</div>
         <div className="wrap hero-text">
           <h1>Original art on things you use every day</h1>

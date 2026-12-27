@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Cormorant_Garamond, DM_Sans } from "next/font/google";
 import "./globals.css";
 import "./admin-theme.css";
+import "./classic.css";
 
 // Brand fonts: Cormorant Garamond for headings and the wordmark, DM Sans for everything else
 // (body, tables, forms, buttons). Downloaded at build time and self-hosted.

@@ -1,0 +1,276 @@
+/* Classic look for the admin, matching the store: solid colours, square corners, thin lines.
+   No gradients, glass, shadows, petals or floating. Loaded after admin-theme.css and changes looks only:
+   sizes, spacing and order stay with globals.css and admin-theme.css.
+   To go back to the earlier look, remove its import in layout.tsx. */
+
+/* ---------- Colours (old names, new values) ---------- */
+:root {
+  --leaf: #17402f;            /* menu and login panel: from the leaves of the lotus */
+  --gold: #a87f35;
+  --gold-light: #e2c48a;      /* gold on dark fields */
+  --green: #5c1a29;           /* the brand colour: buttons, chosen states, links */
+  --green-dark: #3f101c;
+  --green-soft: #f3eee5;
+  --canvas: #f8f5ef;
+  --surface: #fff;
+  --surface-2: #faf7f1;
+  --line: #e8e0d4;
+  --line-strong: #d8ccbc;
+  --ink: #241a1b;
+  --muted: #665a57;
+  --rose: #7a2438;
+  --rose-dark: #5c1a29;
+  --blush: #e4dacb;
+  --blush-soft: #f3eee5;
+  --sage: #80622a;
+  --table-head: #f3eee5;
+  --danger: #a3281f;
+  --success: #2f6146;
+  --success-soft: #e7eee8;
+  --on-green: #fff;
+  --ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--green);
+  --soft-shadow: none;
+  --card-shadow: none;
+  --radius: 3px;
+  --card-radius: 3px;
+}
+html[data-theme="dark"] {
+  --leaf: #12281e;
+  --gold: #c39a4e;
+  --green: #7f2b3f;
+  --green-dark: #96384e;
+  --green-soft: #35282a;
+  --canvas: #171213;
+  --surface: #211a1b;
+  --surface-2: #2a2122;
+  --line: #3a2f30;
+  --line-strong: #54474a;
+  --ink: #efe8dd;
+  --muted: #b3a69f;
+  --rose: #e0a0ad;
+  --rose-dark: #e0a0ad;
+  --blush: #4a3a3c;
+  --blush-soft: #35282a;
+  --sage: #c9a45c;
+  --table-head: #2a2122;
+  --ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--gold-light);
+  --soft-shadow: none;
+  --card-shadow: none;
+}
+
+/* ---------- Square corners ---------- */
+.btn, .btn-small, .eye-btn, .stepper li, .verified-chip, .collapse-btn, .nav-link, .sidebar-logout, .card, .clear-filters, .filter-select, .search-box input, .pager-btn,
+.icon-action, .badge, .bell-badge, .profile-btn, .dropdown, .toast, .toast-close, .btn-pill, .form-section, .input-wrap > input, .input-wrap > select,
+.input-wrap .password-input input, .form-note, .switch, .collapse-filters, .index-chip, .header-pager .pager-btn, .profile-panel, .profile-role, .profile-details dt,
+.profile-logout, .account-row, .account-panel, .account-item, .account-panel.profile-card, .card-banner, .card-tile, .tile-icon, .card-action, .card-action-icon,
+.account-sidebar .account-panel.profile-card, .perm-table, .nav-sub, .nav-close, .confirm-box, .login-card .stepper li, .input-wrap > textarea, .quality-checks li,
+.colour-chip, .subtype, .img-tile-box, .hex-picker input[type="color"], .hex-picker input[type="color"]::-moz-color-swatch,
+.input-wrap .hex-picker > input:not([type="color"]), .size-chip, .size-custom input, .surcharge-input, .sku-cell, .view-toggle, .view-toggle button, .sku-code,
+.stock-pill, .switch-btn, .chart-input, .pa-box, .pa-tag, .pa-hint, .scd-size, .ai-bar, .ai-done, .studio-thumb, .studio-slug, .studio-progress, .field-hint code,
+.empty-note, .ai-card, .ai-card-icon, .tag-input, .tag-chip, .count-pill, .chip-toggle, .serp-preview, .char-track, .save-bar, .margin-pill, .checklist li,
+.data-table .row-actions > .icon-action, .row-menu-btn, .row-menu, .row-menu .icon-action, .row-menu .icon-action svg, .quality-badge, .count-badge, .art-tips li,
+.bg-switch, .bg-switch button, .subtype-wrap .subtype, .upload-key, .upload-key img, .upload-key-btn, .dash-periods, .dash-periods button, .dash-card, .dash-trend,
+.dash-status, .dash-tops-icon, .dash-bar, .dash-bar i, .auth-frame, .login-hero, .hero-points, .login-card, .login-card .input-wrap > input,
+.login-card .input-wrap .password-input input, .login-card .field > input, .btn-auth, .login-card .btn-block, .form-badge, .auth-steps li, .nav-link.active,
+.sidebar-footer .account-row, .btn-primary.btn-pill, .btn-outline.btn-pill, .page-action, .drawer .status-toggle, .page-tabs button:focus-visible, .ins-preset,
+.ins-stats > div, .ins-card, .ins-bars li, .ins-views, .ins-views button, .ins-tip, .key-var-form, .ann-channel, .ann-send-bar, .ann-email-frame, .ann-wa-chat, .ann-send,
+.ins-presets, .card.filter-card, .card.table-card, .tour-fab-label, .driver-popover.pod-tour, .driver-popover.pod-tour .driver-popover-footer button,
+.driver-popover.pod-tour.with-guide .driver-popover-description, .sp-devices, .sp-device, .sp-address, .sp-address .btn, .sp-chip, .sp-stage, .sp-frame-wrap,
+.sp-tablet .sp-frame-wrap, .sp-mobile .sp-frame-wrap, .page-icon, .switch-banner-role, .topbar-icon-btn.switch-btn, .switch-panel, .switch-back-row, .switch-search,
+.switch-user-row, .switch-intro, .switch-intro-me, .switch-intro-role, .switch-intro-facts li, .switch-fact-icon, .petal-badge, .verified, .dash-corner,
+.collapse-filters.dash-corner, .sp-icon-btn, .tour-fab, .topbar-icon-btn, .drawer-close, .drawer-icon, .confirm-icon, .dropzone-icon { border-radius: 3px; }
+.drawer { border-radius: 0; }
+.nav-children > div::before { border-radius: 0 0 0 3px; }
+.dash-table th:first-child, .card.table-card .data-table thead th:first-child, .shell.collapsed .nav-parent.has-active { border-radius: 3px 0 0 3px; }
+.dash-table th:last-child, .ins-bar, .card.table-card .data-table thead th:last-child { border-radius: 0 3px 3px 0; }
+.ins-col { border-radius: 3px 3px 0 0; }
+.ann-wa-bubble { border-radius: 3px 2px 3px 3px; }
+.card.table-card .table-wrap { border-radius: 0 0 3px 3px; }
+
+/* ---------- No shadows; anything that opens over the page gets a thin edge ---------- */
+.page-action, .page-action:hover:not(:disabled), .btn-primary.btn-pill, .switch-knob, .card-tile:hover, .sell-card:hover:not(:disabled), .sell-item.on, .switch > span,
+.studio-steps li:hover, .ai-card-icon, .auth-frame, .btn-auth, .login-card .btn-block, .btn-auth:hover:not(:disabled), .login-card .btn-block:hover:not(:disabled),
+.btn-primary, .ai-btn, .ai-btn.btn-pill, .photo-badge, .photo-remove, .sidebar-footer .account-row, .topbar, .page-icon, html[data-theme="dark"] .btn-primary,
+html[data-theme="dark"] .btn-primary.btn-pill, .switch-banner { box-shadow: none; }
+.dropdown, .toast, .drawer, .profile-panel, .account-panel, .confirm-box, .save-bar, .row-menu, .ins-tip, .tour-fab, .driver-popover.pod-tour, .account-panel.profile-card,
+.sp-frame-wrap, html[data-theme="dark"] .confirm-box, html[data-theme="dark"] .row-menu, .switch-panel { box-shadow: 0 0 0 1px var(--line-strong); }
+.lotus-avatar, .card-avatar { box-shadow: 0 0 0 3px #fff; }
+.tour-fab:focus-visible { box-shadow: 0 0 0 3px var(--blush); }
+.account-panel.profile-card .card-avatar { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35); }
+
+/* ---------- Page backdrop ---------- */
+.petal, .lotus-backdrop::before, .lotus-backdrop::after, .main-area::before, .main-area::after,
+.drawer::before, .drawer::after, .profile-hero::after, .sidebar::after { display: none; }
+.lotus-backdrop, .drawer > .lotus-backdrop.contained { background: var(--canvas); }
+
+/* ---------- Menu ---------- */
+.sidebar, html[data-theme="dark"] .sidebar { background: var(--leaf); }
+.nav-link, .sidebar .nav-parent.has-active, .sidebar-user span, .account-text span { color: rgb(255 255 255 / 0.86); }
+.menu-icon3d, .page-icon .menu-icon3d, .nav-link.active .menu-icon3d, .nav-parent.has-active .menu-icon3d { filter: none; }
+.nav-link:hover .menu-icon3d { transform: none; }
+.nav-link svg { color: var(--gold-light); }
+.nav-caret svg { color: inherit; }
+.nav-link.active, .shell.collapsed .nav-parent.has-active,
+html[data-theme="dark"] .nav-link.active, html[data-theme="dark"] .shell.collapsed .nav-parent.has-active { color: var(--green-dark); }
+.nav-link.active svg, .shell.collapsed .nav-parent.has-active svg { color: var(--green); }
+html[data-theme="dark"] .nav-link.active, html[data-theme="dark"] .shell.collapsed .nav-parent.has-active,
+html[data-theme="dark"] .nav-link.active svg, html[data-theme="dark"] .shell.collapsed .nav-parent.has-active svg { color: var(--gold-light); }
+.nav-link.active { border-radius: 3px 0 0 3px; box-shadow: inset 3px 0 0 var(--gold); }
+.nav-link.active::before, .nav-link:not(.nav-sub).active::after,
+.shell.collapsed .nav-parent.has-active::before, .shell.collapsed .nav-parent.has-active::after { display: none; }
+.nav-sub.active::after { border-top-color: var(--gold-light); }
+.nav-link:focus-visible, .sidebar button:focus-visible { outline-color: var(--gold-light); }
+.sidebar-footer .account-row, .sidebar-footer .account-row:hover, .sidebar-footer .account-row[aria-expanded="true"] {
+  background: none; border-color: rgb(255 255 255 / 0.3); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+}
+.sidebar-footer .account-row:hover, .sidebar-footer .account-row[aria-expanded="true"] { background: rgb(255 255 255 / 0.1); }
+.sidebar-footer .account-row .avatar { background: var(--gold-light); color: #241a1b; }
+@media (max-width: 860px) {
+  .nav-link.active, html[data-theme="dark"] .nav-link.active { background: rgb(255 255 255 / 0.12); color: #fff; }
+  .nav-link.active svg, html[data-theme="dark"] .nav-link.active svg { color: var(--gold-light); }
+}
+
+/* ---------- Top bar ---------- */
+.topbar { border-bottom-color: var(--line); box-shadow: none; }
+.topbar::before, html[data-theme="dark"] .topbar::before { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.crumbs strong { color: var(--ink); }
+.bell-badge { background: var(--green); border-color: var(--surface); }
+.switch-banner { background: var(--green); }
+.switch-banner .switch-banner-btn { color: #5c1a29; }
+.switch-banner .switch-banner-btn:hover:not(:disabled) { background: #f3eee5; }
+
+/* ---------- Page title: a thin gold rule where the lotus border was ---------- */
+.page-header h1::after { background: linear-gradient(var(--gold), var(--gold)) left center / 100% 1px no-repeat; }
+.page-icon, html[data-theme="dark"] .page-icon { background: var(--surface); border-color: var(--line); color: var(--gold); }
+.page-icon > svg { color: inherit; }
+
+/* ---------- Buttons ---------- */
+.btn:hover:not(:disabled), .row-menu-btn:hover { border-color: var(--green); }
+.btn:active:not(:disabled), .btn-auth:hover:not(:disabled), .login-card .btn-block:hover:not(:disabled), .btn-auth:hover:not(:disabled) svg { transform: none; }
+.btn-danger, .btn-danger:hover:not(:disabled) { background: #a3281f; border-color: #a3281f; color: #fff; }
+.btn-danger:hover:not(:disabled) { background: #7f1d16; border-color: #7f1d16; }
+.ai-btn, .ai-btn.btn-pill { background: var(--leaf); border-color: var(--leaf); }
+.ai-btn:hover:not(:disabled) { background: #0f2c20; border-color: #0f2c20; }
+html[data-theme="dark"] .ai-btn, html[data-theme="dark"] .ai-btn.btn-pill { background: #2f6146; border-color: #2f6146; }
+html[data-theme="dark"] .btn-primary, html[data-theme="dark"] .btn-primary.btn-pill { background: var(--green); border-color: var(--green); }
+html[data-theme="dark"] .btn-primary:hover:not(:disabled), html[data-theme="dark"] .btn-primary.btn-pill:hover:not(:disabled) { background: var(--green-dark); border-color: var(--green-dark); }
+.clear-filters { border-color: var(--line-strong); }
+.clear-filters:hover, html[data-theme="dark"] .clear-filters:hover { background: var(--blush); }
+
+/* ---------- Tables and lists ---------- */
+.data-table thead th { border-bottom-color: var(--line-strong); color: var(--muted); }
+.dash-table th { color: var(--muted); }
+.row-menu-btn:not(.open):not(:hover) { background: none; border-color: transparent; }
+.th-icon { color: var(--gold); }
+.card-header-icon, .section-title svg { color: var(--gold); }
+.data-table tbody tr:hover td, html[data-theme="dark"] .data-table tbody tr:hover td, html[data-theme="dark"] .data-table tbody tr:hover .options-col { background: var(--surface-2); }
+.row-menu .icon-action.view svg, .icon-action.view { background: var(--surface-2); color: var(--ink); }
+.perm-table, .perm-table th { background: var(--surface); }
+.perm-table th { background: var(--table-head); }
+td.empty .empty-ornament { object-position: -999px 0; background: url(/brand/shunya-mark.svg) center / contain no-repeat; }
+
+/* ---------- Dashboard and insights ---------- */
+/* One strong card leads; the others stay quiet. */
+.dash-kpi, .ins-stats > div { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.dash-kpi h2, .dash-kpi:not(.lit) h2, html[data-theme="dark"] .dash-kpi:not(.lit) h2 { color: var(--muted); }
+.dash-kpi.lit, .ins-stats > div:first-child { background: var(--green); color: #fff; box-shadow: none; }
+.dash-kpi.lit h2, html[data-theme="dark"] .dash-kpi.lit h2 { color: var(--gold-light); }
+.ins-stats > div:not(:first-child) span { color: var(--muted); }
+.ins-stats > div:first-child span { color: var(--gold-light); }
+.dash-kpi small, .ins-stats small { opacity: 1; }
+.dash-kpi:not(.lit) .dash-trend { background: var(--blush-soft); }
+/* Corner arrows: the arrow alone, no box, until you point at it. */
+.dash-corner, .collapse-filters.dash-corner { background: none; border-color: transparent; box-shadow: none; color: var(--gold); }
+.dash-kpi.lit .dash-corner { color: var(--gold-light); }
+.dash-corner:hover, .dash-corner:focus-visible, .collapse-filters.dash-corner:hover { transform: none; background: var(--green); border-color: var(--green); color: #fff; }
+.dash-corner:focus-visible { box-shadow: var(--ring); }
+.dash-periods button.on i, .ins-preset.on::before { background: var(--gold-light); }
+.dash-legend i:not(.lit) { background: var(--leaf); }
+html[data-theme="dark"] .dash-legend i:not(.lit) { background: #5f9a7c; }
+.dash-pill { rx: 3px; }
+.dash-tops-icon { border-color: var(--line-strong); }
+.dash-bar { background: var(--blush); }
+.dash-area { fill: var(--blush-soft); opacity: 1; }
+.dash-dot { stroke: var(--gold-light); }
+.ins-root { --ins-series-1: #17402f; --ins-series-2: #a8485d; --ins-grid: var(--line); }
+html[data-theme="dark"] .ins-root { --ins-series-1: #5f9a7c; --ins-series-2: #d58a99; }
+.ins-col-slot:hover, .ins-col-slot:focus-visible { background: var(--surface-2); }
+
+/* ---------- Product and design pages ---------- */
+.ai-bar, .ai-card { border-color: var(--line-strong); background: var(--blush-soft); }
+.studio-progress span { background: var(--leaf); }
+html[data-theme="dark"] .studio-progress span { background: #5f9a7c; }
+.studio-steps li.current { background: var(--surface); }
+.pa-stage.no-image { background: var(--blush-soft); }
+.artwork-layout .artwork-preview img, .mini-mockup .mm-art { filter: none; }
+.sku-cell.on { border-color: var(--line-strong); background: var(--surface-2); }
+.save-bar { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.sp-stage { background: var(--blush-soft); }
+.sp-tablet .sp-frame-wrap, .sp-mobile .sp-frame-wrap { border-color: #241a1b; }
+.confirm-overlay { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.confirm-box { background: var(--surface); }
+.confirm-icon, .confirm-box.tone-danger .confirm-icon { background: var(--blush-soft); }
+.confirm-box.tone-danger .confirm-icon { color: var(--danger); }
+.confirm-box.tone-danger .btn-danger { background: #a3281f; }
+
+/* ---------- Account card, tour ---------- */
+.account-panel.profile-card, html[data-theme="dark"] .account-panel.profile-card,
+.driver-popover.pod-tour, html[data-theme="dark"] .driver-popover.pod-tour {
+  background: var(--surface); border-color: var(--line-strong); -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.account-lotus { background: var(--blush-soft); }
+.card-banner { background: var(--leaf); }
+.card-banner svg { display: none; }
+.account-panel.profile-card .card-tile, .account-panel.profile-card .card-action { border-color: var(--line); }
+.account-panel.profile-card .card-tile:hover, .account-panel.profile-card .card-action:hover { background: var(--blush-soft); }
+.tone-rose, .tone-blush, .tone-sage, .tone-green, .petal-badge { background: var(--blush-soft); color: var(--green); }
+html[data-theme="dark"] .tone-rose, html[data-theme="dark"] .tone-blush, html[data-theme="dark"] .tone-sage, html[data-theme="dark"] .tone-green, html[data-theme="dark"] .petal-badge { color: var(--gold-light); }
+.profile-logout, .profile-logout:hover { border-color: var(--line-strong); background: var(--blush-soft); }
+.driver-popover.pod-tour.with-guide .driver-popover-description { background: var(--blush-soft); }
+.driver-popover.pod-tour.with-guide .driver-popover-description::before { border-right-color: var(--blush-soft); }
+.driver-popover.pod-tour .driver-popover-footer .driver-popover-prev-btn { background: var(--surface); }
+.driver-popover.pod-tour .driver-popover-footer button:hover { background: var(--green-dark); border-color: var(--green-dark); }
+.tour-fab, html[data-theme="dark"] .tour-fab { background: var(--surface); border-color: var(--line-strong); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.switch-intro-me { background: var(--leaf); }
+.switch-intro-role { background: rgb(255 255 255 / 0.16); color: #fff; }
+
+/* ---------- Login, password reset, page not found ---------- */
+.auth-frame, html[data-theme="dark"] .auth-frame { background: var(--surface); border-color: var(--line-strong); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.login-card { background: var(--surface); }
+.login-hero { background: var(--leaf); }
+.login-hero::after { content: ""; position: absolute; inset: 14px; border: 1px solid var(--gold); pointer-events: none; }
+.hero-glow, .login-hero .hero-vine, .login-hero .hero-blossom { display: none; }
+.hero-brand .hero-lotus { filter: none; animation: none; }
+.hero-brand .hero-border { filter: none; object-position: -9999px 0; background: linear-gradient(var(--gold-light), var(--gold-light)) center / 100% 1px no-repeat; }
+.hero-brand em, .hero-points li { color: rgb(255 255 255 / 0.88); }
+.hero-points { background: none; border-color: rgb(255 255 255 / 0.25); }
+.hero-points li svg { color: var(--gold-light); }
+.auth-steps li, .login-card .stepper li { background: var(--surface); }
+.auth-steps li.current { border-color: var(--green); }
+.notfound-card .notfound-frame { object-position: -9999px 0; background: var(--surface); outline: 1px solid var(--gold); outline-offset: -16px; box-shadow: inset 0 0 0 1px var(--line-strong); }
+
+/* ---------- Dark theme: warm light text where it was pale green ---------- */
+html[data-theme="dark"] h1, html[data-theme="dark"] h2, html[data-theme="dark"] h3, html[data-theme="dark"] .notfound-card h1 { color: var(--ink); }
+html[data-theme="dark"] a:not(.btn):not(.nav-link), html[data-theme="dark"] .tour-fab, html[data-theme="dark"] .topbar-icon-btn,
+html[data-theme="dark"] .sp-device:not(.active), html[data-theme="dark"] .sp-chip, html[data-theme="dark"] .sp-icon-btn, html[data-theme="dark"] .size-chip:not(.on),
+html[data-theme="dark"] .chip-toggle:not(.on), html[data-theme="dark"] .view-toggle button:not(.on), html[data-theme="dark"] .bg-switch button:not(.on),
+html[data-theme="dark"] .dash-periods button:not(.on), html[data-theme="dark"] .ins-views button:not(.on), html[data-theme="dark"] .page-tabs button:hover,
+html[data-theme="dark"] .dash-table a, html[data-theme="dark"] .confirm-icon, html[data-theme="dark"] .dropdown-header strong,
+html[data-theme="dark"] .row-menu .icon-action svg, html[data-theme="dark"] .row-menu .icon-action:hover:not(:disabled) svg, html[data-theme="dark"] .row-menu-btn,
+html[data-theme="dark"] .row-menu-btn:hover, html[data-theme="dark"] .icon-action:hover, html[data-theme="dark"] .icon-btn:hover, html[data-theme="dark"] .eye-btn:hover,
+html[data-theme="dark"] .icon-action.view:hover, html[data-theme="dark"] .collapse-filters:hover, html[data-theme="dark"] .pager-btn:hover:not(:disabled):not(.current),
+html[data-theme="dark"] .btn:not(.btn-primary):not(.btn-danger):hover:not(:disabled), html[data-theme="dark"] .data-table thead th, html[data-theme="dark"] .perm-table th,
+html[data-theme="dark"] .audit-changes thead th, html[data-theme="dark"] .topbar-icon-btn.switch-btn:not(.switched), html[data-theme="dark"] .switch-panel-foot,
+html[data-theme="dark"] .switch-fact-icon.tone-green, html[data-theme="dark"] .switch-fact-icon.tone-sage { color: var(--gold-light); }
+/* Dark theme: burgundy text would be too dim, so headings turn cream and links and icons turn gold. */
+html[data-theme="dark"] .card.filter-card .card-heading h2, html[data-theme="dark"] .card.table-card .card-heading h2, html[data-theme="dark"] .ins-card-head h3,
+html[data-theme="dark"] .section-title, html[data-theme="dark"] .driver-popover.pod-tour .driver-popover-title { color: var(--ink); }
+html[data-theme="dark"] .studio-steps li.current .step-label, html[data-theme="dark"] .input-wrap:focus-within .input-icon, html[data-theme="dark"] .auth-steps li.current,
+html[data-theme="dark"] .stepper li.current, html[data-theme="dark"] .page-tabs button.on, html[data-theme="dark"] .filter-select.chosen, html[data-theme="dark"] .icon-cell svg,
+html[data-theme="dark"] .field > span, html[data-theme="dark"] .profile-details dt { color: var(--gold-light); }
+html[data-theme="dark"] :where(.link, .otp-boxes input, .drawer-icon, .confirm-icon, .dropzone-icon, .sell-card-icon, .subtype-price, .count-badge, .upload-key-btn, .photo-empty, .text-link, .avatar) { color: var(--gold-light); }
+html[data-theme="dark"] .sidebar-footer .account-row .avatar { color: #241a1b; }
+html[data-theme="dark"] .studio-steps li.current, html[data-theme="dark"] .auth-steps li.current { border-color: var(--gold); }
+html[data-theme="dark"] .quality-checks li.warn, html[data-theme="dark"] .save-bar.dirty, html[data-theme="dark"] .checklist li.todo, html[data-theme="dark"] .checklist li.todo .check-icon { background: var(--warning-soft); border-color: #5d4a22; color: var(--warning); }
+html[data-theme="dark"] .sku-cell.off, html[data-theme="dark"] .ai-filled .tag-input { background: var(--surface-2); }
+html[data-theme="dark"] .ai-filled input, html[data-theme="dark"] .ai-filled textarea { background: var(--surface-2) !important; }

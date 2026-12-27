@@ -7,7 +7,7 @@ import { useCart } from "./CartProvider";
 import Mockup from "./Mockup";
 import MockupLens from "./MockupLens";
 
-const TINTS = ["#f1cbc9", "#f3dacd", "#f7dfae", "#e2b3b6"];
+const TINTS = ["#f3eee5"];
 const WORDS = ["", "one way", "two ways", "three ways", "four ways", "five ways", "six ways"];
 const MAX = 6;
 

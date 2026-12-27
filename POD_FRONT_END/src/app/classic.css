@@ -213,21 +213,56 @@ html[data-theme="dark"] .tone-rose, html[data-theme="dark"] .tone-blush, html[da
 .switch-intro-role { background: rgb(255 255 255 / 0.16); color: #fff; }
 
 /* ---------- Login, password reset, page not found ---------- */
-.auth-frame, html[data-theme="dark"] .auth-frame { background: var(--surface); border-color: var(--line-strong); -webkit-backdrop-filter: none; backdrop-filter: none; }
-.login-card { background: var(--surface); }
-.login-card h1 { font-family: var(--serif); }
-.login-card .btn-block, .btn-auth { border-radius: 14px; box-shadow: none; }
-.login-hero { background: var(--canvas); }
-.login-hero::after { content: ""; position: absolute; inset: 14px; border: 1px solid var(--line-strong); border-radius: 12px; pointer-events: none; }
-.hero-glow, .login-hero .hero-vine, .login-hero .hero-blossom { display: none; }
-.hero-brand .hero-lotus { filter: none; animation: none; }
-.hero-brand .hero-border { filter: none; object-position: -9999px 0; background: linear-gradient(var(--gold), var(--gold)) center / 100% 1px no-repeat; }
-.hero-brand strong { font-family: var(--serif); letter-spacing: 0.04em; color: var(--ink); }
-.hero-brand em, .hero-points li { color: var(--ink); }
-.hero-points { background: var(--surface); border-color: transparent; }
-.hero-points li svg { color: var(--gold); }
-.auth-steps li, .login-card .stepper li { background: var(--surface); }
-.auth-steps li.current { border-color: var(--green); }
+/* The store's sign-in card and colours: mandala and lotus on blush, form on the right (on top on small screens). */
+.login-page {
+  --canvas: #fdf5f0; --surface: #fffdfb; --surface-2: #fdf1ec; --text: #2a2422; --ink: #12402f; --muted: #6b5a55;
+  --green: #12402f; --green-dark: #0c2f22; --green-soft: #dfe9e2; --rose: #c81e55; --rose-dark: #a31443; --blush: #f7d3d5; --line-strong: #a08f89;
+  --link: #c81e55; --panel: linear-gradient(150deg, #fdeae5, #f4c0c7);
+  color: var(--text);
+}
+html[data-theme="dark"] .login-page {
+  --canvas: #1a1214; --surface: #261b1e; --surface-2: #32242a; --text: #f6ebe6; --ink: #f6ebe6; --muted: #cbb5b1;
+  --green: #f4c0c7; --green-dark: #fbdadd; --green-soft: rgb(244 192 199 / 0.22); --on-green: #3a0f1d; --rose: #ff8fae; --rose-dark: #ffb0c5; --blush: #6d3346; --line-strong: #7d6268;
+  --link: #ff9db8; --panel: linear-gradient(150deg, #4b2431, #7a3247);
+}
+.auth-frame { gap: 0; width: min(1120px, 100%); min-height: min(600px, calc(100dvh - 48px)); padding: 0; overflow: hidden; border: 0; border-radius: 36px; background: var(--surface); box-shadow: 0 18px 44px -26px rgb(140 60 70 / 0.6); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.login-hero { position: relative; overflow: hidden; background: var(--panel); }
+.login-hero img { position: absolute; left: 50%; top: 50%; translate: -50% -50%; height: auto; }
+.hero-mandala { width: min(92%, 500px); }
+.hero-lotus { width: min(50%, 270px); filter: drop-shadow(0 14px 16px rgb(120 50 50 / 0.35)); }
+@media (prefers-reduced-motion: no-preference) { .hero-mandala { animation: hero-turn 120s linear infinite; } }
+@keyframes hero-turn { to { rotate: 360deg; } }
+.login-card { padding: 44px clamp(24px, 4.5vw, 64px); border-radius: 0; background: none; }
+.login-card > * { max-width: 456px; }
+.login-card .login-icon { width: 76px; height: 76px; margin: 0 0 14px -6px; }
+.login-card h1 { font-family: var(--serif); font-size: clamp(1.9rem, 2.9vw, 2.6rem); line-height: 1.16; color: var(--ink); }
+.login-card h1 em { color: var(--rose); }
+.login-card p.muted { font-size: 15px; }
+.login-card .input-wrap > input, .login-card .input-wrap .password-input input, .login-card .field > input, .login-card .field > .password-input input { height: 48px; border-color: var(--line-strong); border-radius: 16px; background: var(--surface); color: var(--text); font-size: 15px; }
+.login-page .login-card .field > span { color: var(--text); }
+.login-page .login-card input:focus { outline: 2px solid var(--green); outline-offset: 2px; border-color: var(--green); box-shadow: none; }
+.login-page .input-icon, .login-page .eye-btn { color: var(--muted); }
+.login-card .btn-block, .btn-auth { height: 48px; border-radius: 999px; box-shadow: none; font-size: 15px; }
+.login-page .login-card .link.link.link { color: var(--link); font-weight: 600; text-decoration-color: currentColor; text-decoration-thickness: 1px; }
+.login-page .login-card .link.link.link:hover:not(:disabled) { color: var(--rose-dark); }
+.login-page .login-card .otp-boxes input { border-color: var(--line-strong); border-radius: 14px; background: var(--surface); color: var(--text); }
+.login-page .login-card .otp-boxes.has-error input { border-color: var(--danger); }
+.auth-steps li, .login-card .stepper li { border-color: transparent; background: var(--surface-2); color: var(--muted); }
+.login-page .login-card .auth-steps li.current, .login-page .login-card .stepper li.current { border-color: var(--green); color: var(--ink); }
+.auth-steps li > span, .login-card .stepper .step-dot { background: var(--blush); color: var(--ink); }
+.login-page .auth-steps li.current > span, .login-page .stepper li.current .step-dot, .login-page .auth-steps li.done > span, .login-page .stepper li.done .step-dot { background: var(--green); color: var(--on-green); }
+.login-page .login-card .btn-block:hover:not(:disabled) { box-shadow: none; }
+.auth-note svg { color: var(--rose); }
+.verified-chip { border-radius: 999px; }
+@media (max-width: 860px) {
+  .auth-frame { width: min(560px, 100%); border-radius: 26px; }
+  .login-hero { height: 190px; }
+  .hero-mandala { width: 174px; }
+  .hero-lotus { width: 102px; }
+  .login-card { padding: 30px clamp(18px, 6vw, 48px) 32px; }
+  .login-card > * { max-width: none; }
+  .login-card .login-icon { display: none; }
+}
 .notfound-card .notfound-frame { object-position: -9999px 0; background: var(--surface); outline: 1px solid var(--gold); outline-offset: -16px; box-shadow: inset 0 0 0 1px var(--line-strong); }
 
 /* ---------- Dark theme: warm light text where it was pale green ---------- */
@@ -246,11 +281,11 @@ html[data-theme="dark"] .switch-fact-icon.tone-green, html[data-theme="dark"] .s
 /* Dark theme: burgundy text would be too dim, so headings turn cream and links and icons turn gold. */
 html[data-theme="dark"] .card.filter-card .card-heading h2, html[data-theme="dark"] .card.table-card .card-heading h2, html[data-theme="dark"] .ins-card-head h3,
 html[data-theme="dark"] .section-title, html[data-theme="dark"] .driver-popover.pod-tour .driver-popover-title { color: var(--ink); }
-html[data-theme="dark"] .studio-steps li.current .step-label, html[data-theme="dark"] .input-wrap:focus-within .input-icon, html[data-theme="dark"] .auth-steps li.current,
+html[data-theme="dark"] .studio-steps li.current .step-label, html[data-theme="dark"] .input-wrap:focus-within .input-icon,
 html[data-theme="dark"] .stepper li.current, html[data-theme="dark"] .page-tabs button.on, html[data-theme="dark"] .filter-select.chosen, html[data-theme="dark"] .icon-cell svg,
 html[data-theme="dark"] .field > span, html[data-theme="dark"] .profile-details dt { color: var(--gold-light); }
 html[data-theme="dark"] :where(.link, .otp-boxes input, .drawer-icon, .confirm-icon, .dropzone-icon, .sell-card-icon, .subtype-price, .count-badge, .upload-key-btn, .photo-empty, .text-link, .avatar) { color: var(--gold-light); }
-html[data-theme="dark"] .studio-steps li.current, html[data-theme="dark"] .auth-steps li.current { border-color: var(--gold); }
+html[data-theme="dark"] .studio-steps li.current { border-color: var(--gold); }
 html[data-theme="dark"] .quality-checks li.warn, html[data-theme="dark"] .save-bar.dirty, html[data-theme="dark"] .checklist li.todo, html[data-theme="dark"] .checklist li.todo .check-icon { background: var(--warning-soft); border-color: #5d4a22; color: var(--warning); }
 html[data-theme="dark"] .sku-cell.off, html[data-theme="dark"] .ai-filled .tag-input { background: var(--surface-2); }
 html[data-theme="dark"] .ai-filled input, html[data-theme="dark"] .ai-filled textarea { background: var(--surface-2) !important; }

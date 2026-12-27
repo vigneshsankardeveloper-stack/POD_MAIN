@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import PasswordInput from "@/components/PasswordInput";
 import OtpInput, { OTP_LENGTH } from "@/components/OtpInput";
-import BrandLogo from "@/components/BrandLogo";
 import AuthHero from "@/components/AuthHero";
 import LotusBackdrop from "@/components/LotusBackdrop";
 import Link from "next/link";
@@ -80,7 +79,7 @@ export default function LoginPage() {
       <div className="auth-frame">
       <AuthHero />
       <div className="login-card">
-        <div className="brand brand-lg"><BrandLogo tone="dark" height={52} /></div>
+        <img className="login-icon" src="/menu-icons/vip.png" width={84} height={84} alt="" draggable={false} />
 
         {/* Two steps: password, then the emailed code */}
         <ol className="auth-steps" aria-label="Login steps">
@@ -92,8 +91,8 @@ export default function LoginPage() {
 
         {step === "password" ? (
           <form onSubmit={requestCode} noValidate>
-            <h1>Welcome back</h1>
-            <p className="muted">Log in to SHUNYA. We'll email you a code to finish.</p>
+            <h1>Welcome <em>back</em></h1>
+            <p className="muted">Log in to Shunya. We'll email you a code to finish.</p>
             <label className="field">
               <span>Username</span>
               <div className="input-wrap has-icon">
@@ -122,8 +121,7 @@ export default function LoginPage() {
           </form>
         ) : (
           <form onSubmit={verifyCode} noValidate>
-            <span className="form-badge"><Icon name="mail" size={20} strokeWidth={1.7} /></span>
-            <h1>Check your email</h1>
+            <h1>Check your <em>email</em></h1>
             <p className="muted">{sentTo}</p>
             <div className="field">
               <span>6-digit code</span>

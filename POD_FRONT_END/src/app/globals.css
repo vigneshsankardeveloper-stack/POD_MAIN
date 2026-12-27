@@ -1839,25 +1839,11 @@ button.account-item:focus-visible { outline: 2px solid var(--rose); outline-offs
 .auth-frame { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; width: min(960px, 100%); min-height: min(720px, calc(100dvh - 48px)); padding: 10px; border-radius: 26px; background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 30px 80px -30px rgba(46, 77, 54, 0.28); backdrop-filter: blur(10px); animation: rise-in 0.45s var(--ease-out); }
 
 /* Brand panel */
-.login-hero { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 36px 32px 28px; border-radius: 18px; color: var(--on-green); background: linear-gradient(155deg, #1f3a27 0%, #2e4d36 50%, #56785e 100%); }
-.hero-glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 45% at 50% 42%, rgba(244, 182, 194, 0.22), transparent 70%), radial-gradient(50% 40% at 100% 100%, rgba(124, 150, 116, 0.45), transparent 70%); }
-.login-hero .hero-vine { position: absolute; top: -6px; left: -4px; width: 104px; height: auto; opacity: 0.85; transform: rotate(-4deg); pointer-events: none; }
-.login-hero .hero-blossom { position: absolute; top: 8px; right: -18px; width: 170px; height: auto; transform: scaleX(-1) rotate(-8deg); filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.2)); pointer-events: none; }
-.hero-brand { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.hero-brand .hero-border { width: min(300px, 88%); height: auto; margin-top: 22px; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.25)); }
-.hero-brand .hero-lotus { width: 128px; height: auto; margin-bottom: 14px; filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.35)); animation: lotus-float 6s ease-in-out infinite; }
-.hero-brand strong { font-family: var(--sans); font-size: 44px; font-weight: 700; line-height: 1; letter-spacing: 0.08em; color: var(--on-green); }
-.hero-brand em { margin-top: 10px; font-style: normal; font-size: 11px; font-weight: 500; letter-spacing: 0.42em; text-transform: uppercase; color: rgba(247, 245, 240, 0.7); }
-.hero-points { position: relative; list-style: none; margin: 0; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12); }
-.hero-points li { display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 1.35; color: rgba(247, 245, 240, 0.9); }
-.hero-points li svg { flex-shrink: 0; color: var(--blush); }
-@keyframes lotus-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-@media (prefers-reduced-motion: reduce) { .hero-brand .hero-lotus, .auth-frame { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .auth-frame { animation: none; } }
 
 /* Form panel */
 .login-card { display: flex; flex-direction: column; justify-content: center; width: 100%; padding: 40px clamp(24px, 5vw, 56px); border-radius: 18px; background: rgba(247, 245, 240, 0.9); text-align: left; }
 .login-card > * { width: 100%; max-width: 360px; margin-left: auto; margin-right: auto; }
-.login-card .brand-lg { display: none; }
 .login-card form, .login-card .done-card { padding: 0; border: 0; background: none; box-shadow: none; }
 .login-card h1 { margin: 0 0 6px; font-family: var(--sans); font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; color: var(--text); }
 .login-card p.muted { margin: 0 0 24px; font-size: 14px; line-height: 1.5; }
@@ -1873,7 +1859,6 @@ button.account-item:focus-visible { outline: 2px solid var(--rose); outline-offs
 .login-card .alert { margin-bottom: 14px; }
 .login-links { flex-wrap: wrap; gap: 8px; margin-top: 18px; font-size: 13.5px; }
 .form-mark { margin: 0 0 6px; }
-.form-badge { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 0 12px; border-radius: 50% 8px 50% 8px; background: var(--blush-soft); color: var(--rose-dark); }
 
 /* Step pills (login: auth-steps, reset: stepper) */
 .auth-steps { list-style: none; display: flex; flex-wrap: nowrap; gap: 6px; margin: 0 0 20px; padding: 0; font-size: 12px; color: var(--muted); }
@@ -1892,14 +1877,6 @@ button.account-item:focus-visible { outline: 2px solid var(--rose); outline-offs
 @media (max-width: 860px) {
   .login-page { padding: 14px; place-items: start center; }
   .auth-frame { grid-template-columns: minmax(0, 1fr); width: min(480px, 100%); min-height: 0; padding: 8px; gap: 8px; border-radius: 22px; }
-  .login-hero { padding: 22px 18px; gap: 0; }
-  .login-hero .hero-vine { width: 64px; }
-  .login-hero .hero-blossom { width: 88px; right: -12px; }
-  .hero-brand .hero-border { width: min(170px, 55%); margin-top: 10px; }
-  .hero-brand .hero-lotus { width: 64px; margin-bottom: 8px; animation: none; }
-  .hero-brand strong { font-size: 28px; }
-  .hero-brand em { margin-top: 6px; font-size: 10px; letter-spacing: 0.34em; }
-  .hero-points { display: none; }
   .login-card { padding: 28px 20px 24px; }
   .login-card > * { max-width: none; }
 }

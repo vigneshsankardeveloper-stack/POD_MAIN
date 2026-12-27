@@ -805,10 +805,6 @@ html[data-theme="dark"] .btn-outline, html[data-theme="dark"] .btn-secondary { c
 html[data-theme="dark"] .topbar-icon-btn { color: #c8d2c3; }
 html[data-theme="dark"] .topbar-icon-btn:hover, html[data-theme="dark"] .topbar-icon-btn[aria-expanded="true"] { background: rgba(255, 255, 255, 0.07); color: #f1ede4; }
 
-/* Login pages: dark frame and form panel beside the green hero. */
-html[data-theme="dark"] .auth-frame { background: rgba(25, 34, 28, 0.85); border-color: var(--line); }
-html[data-theme="dark"] .login-card { background: var(--surface); }
-html[data-theme="dark"] .auth-steps li, html[data-theme="dark"] .login-card .stepper li { background: var(--surface-2); color: var(--muted); }
 
 /* Decorations: soften the bright artwork a touch on dark. */
 html[data-theme="dark"] .page-header h1::after { opacity: 0.85; }

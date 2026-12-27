@@ -5,7 +5,6 @@ import Link from "next/link";
 import { api } from "@/lib/api";
 import AuthHero from "@/components/AuthHero";
 import LotusBackdrop from "@/components/LotusBackdrop";
-import BrandLogo from "@/components/BrandLogo";
 import PasswordInput from "@/components/PasswordInput";
 import OtpInput, { OTP_LENGTH } from "@/components/OtpInput";
 
@@ -145,7 +144,7 @@ export default function ForgotPasswordPage() {
       <div className="auth-frame">
       <AuthHero />
       <div className="login-card">
-        <div className="brand brand-lg"><BrandLogo tone="dark" height={52} /></div>
+        <img className="login-icon" src="/menu-icons/vip.png" width={84} height={84} alt="" draggable={false} />
 
         {step !== "done" && (
           <ol className="stepper" aria-label="Password reset steps">
@@ -160,7 +159,7 @@ export default function ForgotPasswordPage() {
 
         {step === "request" && (
           <form onSubmit={requestCode} noValidate>
-            <h1>Reset password</h1>
+            <h1>Reset <em>password</em></h1>
             <p className="muted">Enter your username. We'll email you a 6-digit code.</p>
             <label className="field">
               <span>Username</span>
@@ -178,7 +177,7 @@ export default function ForgotPasswordPage() {
 
         {step === "verify" && (
           <form onSubmit={verifyCode} noValidate>
-            <h1>Verify code</h1>
+            <h1>Verify <em>code</em></h1>
             <p className="muted">{sentTo}</p>
             <div className="field">
               <span>6-digit code</span>
@@ -201,7 +200,7 @@ export default function ForgotPasswordPage() {
         {step === "password" && (
           <form onSubmit={savePassword} noValidate>
             <div className="verified-chip">✓ Code verified for <strong>{userName.trim()}</strong></div>
-            <h1>New password</h1>
+            <h1>New <em>password</em></h1>
             <p className="muted">
               {ticketSecondsLeft > 0
                 ? `Set your new password within ${clock(ticketSecondsLeft)}.`
@@ -230,7 +229,7 @@ export default function ForgotPasswordPage() {
 
         {step === "done" && (
           <div className="done-card">
-            <h1>Password changed</h1>
+            <h1>Password <em>changed</em></h1>
             <p className="muted">You can now log in as <strong>{userName.trim()}</strong> with your new password.</p>
             <Link className="btn btn-primary btn-block" href="/login">Go to log in</Link>
           </div>

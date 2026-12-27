@@ -121,7 +121,7 @@ export const productCards = async (m: PodModels, query: Record<string, any>) => 
           include: [
             { model: m.PrintArea, as: "printAreas", where: live, required: false, attributes: ["view", "defaultBox"] },
             { model: m.StyleColour, as: "colours", where: live, required: false, attributes: ["styleColourId", "name", "hex", "imageKey"] },
-            { model: m.Sku, as: "skus", where: live, required: false, attributes: ["styleColourId", "size", "stockStatus"] },
+            { model: m.Sku, as: "skus", where: live, required: false, attributes: ["styleColourId", "size", "sizeSurcharge", "stockStatus"] },
           ],
         }],
       },
@@ -142,9 +142,20 @@ export const productCards = async (m: PodModels, query: Record<string, any>) => 
     const buyable = offered.flatMap((st: any) => (st.skus || []).filter((s: any) => s.stockStatus !== "out" && (!allowed.size || allowed.has(s.styleColourId))));
     const colourIds = new Set(buyable.map((s: any) => s.styleColourId));
     const colours = [...new Map(offered.flatMap((st: any) => st.colours || []).filter((c: any) => colourIds.has(c.styleColourId)).map((c: any) => [c.name, { name: c.name, hex: c.hex }])).values()];
+    // Sizes and prices of the style in the picture, so the card itself can add it to the cart; other styles are on the product page.
+    const override = l.prices?.find((p: any) => p.productStyleId === style?.productStyleId);
+    const shown = buyable.filter((s: any) => (style?.skus || []).includes(s));
+    const picks = (style?.colours || []).filter((c: any) => shown.some((s: any) => s.styleColourId === c.styleColourId)).map((c: any) => ({
+      styleColourId: c.styleColourId, name: c.name, hex: c.hex, isDefault: c.styleColourId === colourId,
+      baseImage: mockupOf({ defaultProductStyleId: style.productStyleId, defaultStyleColourId: c.styleColourId }, [style]).baseImage,
+      mockupImage: mockupUrl(l, templates, style.productStyleId, c.styleColourId, c.imageKey || style.imageKey),
+      sizes: shown.filter((s: any) => s.styleColourId === c.styleColourId).map((s: any) => ({ size: s.size, ...resolvePrice({ override, style, sku: s }) })),
+    }));
     return {
       listingId: l.listingId,
       title: l.design.title,
+      story: l.design.story || null,
+      picks,
       design: l.design.slug,
       tags: tagsOf(l.design),
       colours,

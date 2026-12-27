@@ -23,7 +23,11 @@ export interface ProductSummary extends Partial<Price> {
   colours: { name: string; hex: string }[];
   sizes: string[];
   inStock: boolean;
+  story: string | null;
+  /** what the card itself can add: colours of the style in the picture, with the sizes on sale and their prices */
+  picks: CardPick[];
 }
+export interface CardPick { styleColourId: number; name: string; hex: string; isDefault: boolean; baseImage: string | null; mockupImage: string | null; sizes: (Price & { size: string })[] }
 export interface Tag { slug: string; name: string }
 
 export interface Colour { styleColourId: number; name: string; hex: string; image: string | null; mockup: string | null }

@@ -120,7 +120,7 @@ function ShopView({ sections, faqs, site, banners, viewer, products: loaded }: S
       {!filtered && !few && products && (
         <section className="section">
           <div className="section-head"><h2>Popular pieces</h2><a href="#shop" className="link">View all</a></div>
-          <div className="grid five">{products.slice(0, 5).map((p) => <ProductCard key={p.listingId} product={p} />)}</div>
+          <div className="grid">{products.slice(0, 4).map((p) => <ProductCard key={p.listingId} product={p} />)}</div>
         </section>
       )}
 

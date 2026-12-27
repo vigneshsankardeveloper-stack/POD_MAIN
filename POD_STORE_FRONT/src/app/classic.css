@@ -82,17 +82,15 @@ body:has(.hero) .header:not(.past) .logo-cream { display: none; }
 .artist-card { background: #fff; box-shadow: var(--line); }
 
 /* Product cards */
-.card, .card-wrap.card { border-radius: 3px; border-color: var(--border); background: #fff; }
+.card { border-radius: 3px; border-color: var(--border); background: #fff; }
 .card:hover { border-color: var(--brand); transform: none; box-shadow: none; }
 .card:hover .thumb img { transform: none; }
-.grid > .card:nth-child(n) .thumb, .card .thumb, .saved .thumb, .past-orders .thumb, .mockup.product-media, .mockup.line-thumb, .line-thumb { background: var(--stone); }
+.card .thumb, .saved .thumb, .past-orders .thumb, .mockup.product-media, .mockup.line-thumb, .line-thumb { background: var(--stone); }
 .product-media, .line-thumb, .past-orders .thumb { border-radius: 3px; }
-.card-btn:hover, .wish:hover { transform: none; }
+.wish:hover { transform: none; }
 .wish { background: #fff; color: var(--brand); box-shadow: var(--line); }
 .wish .icon { padding: 4px; border-radius: 0; }
 .wish.on { background: #f7dfe1; box-shadow: inset 0 0 0 2px var(--brand); } /* saved */
-.card-btn { background: #fff; box-shadow: inset 0 0 0 1px var(--brand); }
-.card-btn .icon { padding: 5px; border-radius: 0; }
 .saved-heart { background: #fff; box-shadow: var(--line); }
 .saved-heart .icon { padding: 3px; border-radius: 0; box-shadow: none; }
 
@@ -158,3 +156,49 @@ body:has(.hero) .header:not(.past) .logo-cream { display: none; }
 
 /* Focus rings that would be lost on a dark field */
 .tile:nth-child(4n + 2) :focus-visible, .tile:nth-child(4n + 3) :focus-visible, .ticket-offer :focus-visible, .footer :focus-visible { outline-color: #fff; }
+
+/* Product card: white and rounded, photo with a heart, size pills, a line about the design, price beside Add to Cart */
+.grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr)); gap: 28px 24px; }
+.card.product-card, .card.product-card:hover { container-type: inline-size; display: flex; flex-direction: column; padding: 14px 14px 16px; border: 0; border-radius: 28px; background: #fff; box-shadow: 0 1px 3px rgb(74 48 30 / 0.16), 0 10px 28px -10px rgb(74 48 30 / 0.24); }
+.card-photo { display: block; border-radius: 20px; }
+.card.product-card .card-photo .thumb { aspect-ratio: 1; border-radius: 20px; }
+.product-card .card-title { display: block; margin: 14px 2px 0; font-size: 1.125rem; line-height: 1.3; }
+.product-card .wish { position: absolute; top: 24px; right: 24px; box-shadow: 0 1px 4px rgb(36 26 27 / 0.2); }
+.product-card .wish.on { box-shadow: inset 0 0 0 2px var(--brand); }
+.card-off { position: absolute; top: 26px; left: 26px; padding: 3px 10px; border-radius: 999px; background: #fff; color: var(--brand); font-size: 0.8125rem; font-weight: 700; }
+.card-picks { display: flex; flex-wrap: wrap; gap: 0 8px; margin: 4px 2px 0; }
+/* the pill is 26px tall; the button around it is taller so it is easy to tap */
+.card-picks button { position: relative; z-index: 0; display: inline-flex; align-items: center; gap: 6px; min-width: 40px; min-height: 40px; justify-content: center; padding: 0 11px; border: 0; background: none; color: var(--muted); font-size: 0.8125rem; line-height: 1; }
+.card-picks button::before { content: ""; position: absolute; z-index: -1; inset: 6px 0; border: 1px solid var(--field); border-radius: 999px; background: #fff; }
+.card-picks button:hover::before { border-color: var(--brand); }
+.card-picks button[aria-pressed="true"] { color: var(--brand-dark); font-weight: 700; }
+.card-picks button[aria-pressed="true"]::before { border-color: #f3cfc9; background: #f3cfc9; }
+.card-picks.ask button::before { border-color: var(--brand); }
+.card-picks i { width: 11px; height: 11px; border-radius: 50%; box-shadow: 0 0 0 1px rgb(36 26 27 / 0.25); }
+.card-ask { margin: 0 2px; color: var(--brand); font-size: 0.8125rem; font-weight: 700; }
+.card-story { display: -webkit-box; overflow: hidden; margin: 4px 2px 0; color: var(--muted); font-size: 0.9375rem; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.card-buy { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding: 14px 0 0 2px; }
+.card-price { display: grid; line-height: 1.25; }
+.card-price strong { font-size: 1.25rem; }
+.card-price small { font-size: 0.8125rem; font-weight: 400; color: var(--muted); }
+.card-price s { color: var(--muted); font-size: 0.875rem; }
+.btn.card-add { flex: 0 1 172px; min-height: 48px; padding: 6px 16px 6px 9px; gap: 9px; border-radius: 22px; font-size: 0.9375rem; font-weight: 600; white-space: nowrap; }
+.card-add .icon { flex: none; padding: 3px; border-radius: 50%; background: #fff; }
+.product-card .card-out { padding: 12px 4px; }
+.card.skeleton, .grid .skeleton { border-radius: 28px; }
+@container (max-width: 232px) {
+  .card-buy { flex-wrap: wrap; gap: 8px; }
+  .card-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; }
+  .btn.card-add { flex: 1 1 100%; }
+}
+@media (max-width: 640px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+  .card.product-card, .card.product-card:hover { padding: 9px 9px 11px; border-radius: 22px; }
+  .card-photo, .card.product-card .card-photo .thumb { border-radius: 15px; }
+  .product-card .card-title { margin-top: 10px; font-size: 1rem; }
+  .product-card .wish { top: 15px; right: 15px; }
+  .card-off { top: 17px; left: 16px; padding: 2px 8px; font-size: 0.75rem; }
+  .card-picks { gap: 0 5px; }
+  .card-picks button { min-width: 36px; padding: 0 8px; }
+  .card-story { font-size: 0.875rem; -webkit-line-clamp: 2; }
+}

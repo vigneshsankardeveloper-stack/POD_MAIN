@@ -8,7 +8,7 @@ export default function WishButton({ listingId, title, className = "" }: { listi
   const saved = has(listingId);
   return (
     <button type="button" className={`wish ${saved ? "on" : ""} ${className}`} aria-pressed={saved} aria-label={`Save ${title} to wishlist`} title={saved ? "Remove from wishlist" : "Add to wishlist"} onClick={() => toggle(listingId)}>
-      <Icon name={saved ? "wishlist-heart" : "round-heart"} size={40} />
+      <Icon name="wishlist-heart" size={40} />
     </button>
   );
 }

@@ -69,9 +69,9 @@ export default function Header({ site, types }: { site: Site; types: ShopType[] 
           <Link href="/" className="brand" onClick={close}><img className="logo-dark" src="/brand/logo-dark.webp" alt="Shunya, home" width={640} height={146} /><img className="logo-cream" src="/brand/logo-cream.webp" alt="Shunya, home" width={640} height={146} /></Link>
           <div className="bar-actions">
             <button type="button" className="icon-btn wide-only" onClick={() => toggle("search")} aria-expanded={open === "search"} aria-label="Search"><Icon name="round-search" size={38} /></button>
-            <Link href="/wishlist" className="icon-btn wide-only" aria-label={`Wishlist, ${ids.length} saved`}><Icon name="round-heart" size={38} />{ids.length > 0 && <span className="badge">{ids.length}</span>}</Link>
+            <Link href="/wishlist" className="icon-btn wide-only" aria-label={`Wishlist, ${ids.length} saved`}><Icon name="wishlist-heart" size={38} />{ids.length > 0 && <span className="badge">{ids.length}</span>}</Link>
             <Link href="/account" className="icon-btn wide-only" aria-label="Your account"><Icon name="round-user" size={38} /></Link>
-            <Link href="/cart" className="icon-btn" onClick={close} aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}><Icon name="round-bag" size={38} />{count > 0 && <span className="badge">{count}</span>}</Link>
+            <Link href="/cart" className="icon-btn" onClick={close} aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}><Icon name="cart" size={38} />{count > 0 && <span className="badge">{count}</span>}</Link>
           </div>
         </div>
         {open === "menu" && (
@@ -84,7 +84,7 @@ export default function Header({ site, types }: { site: Site; types: ShopType[] 
               <Link href="/track" onClick={close}>Track order</Link>
               <div>
                 <button type="button" className="icon-btn" onClick={() => setOpen("search")} aria-label="Search"><Icon name="round-search" size={38} /></button>
-                <Link href="/wishlist" className="icon-btn" onClick={close} aria-label={`Wishlist, ${ids.length} saved`}><Icon name="round-heart" size={38} />{ids.length > 0 && <span className="badge">{ids.length}</span>}</Link>
+                <Link href="/wishlist" className="icon-btn" onClick={close} aria-label={`Wishlist, ${ids.length} saved`}><Icon name="wishlist-heart" size={38} />{ids.length > 0 && <span className="badge">{ids.length}</span>}</Link>
                 <Link href="/account" className="icon-btn" onClick={close} aria-label="Your account"><Icon name="round-user" size={38} /></Link>
               </div>
             </div>

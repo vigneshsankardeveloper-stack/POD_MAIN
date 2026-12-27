@@ -31,7 +31,7 @@ export default function CardButton({ product: p, wide }: { product: ProductSumma
   const label = single ? "Add to cart" : "Choose options";
   return (
     <button type="button" className={wide ? "btn" : "card-btn"} disabled={state === "busy"} onClick={press} aria-label={`${label}: ${p.title}, ${p.productType.name}`} title={label}>
-      {wide ? (state === "added" ? "Added" : label) : <Icon name={state === "added" ? "round-check" : "round-bag"} size={44} />}
+      {wide ? (state === "added" ? "Added" : label) : <Icon name={state === "added" ? "round-check" : "cart"} size={44} />}
       <span className="sr-only" aria-live="polite">{state === "added" && "Added to cart"}</span>
     </button>
   );

@@ -40,7 +40,7 @@ export default function SavedPieces({ onRemoved }: { onRemoved: (title: string, 
                 <strong>{name}</strong>
                 <span className="muted">{p.colours.map((c) => c.name).join(" or ")}</span>
               </Link>
-              <button type="button" className="saved-heart" aria-label={`Remove ${name} from saved`} onClick={() => { toggle(p.listingId); onRemoved(`${name} removed`, () => toggle(p.listingId)); }}><Icon name="round-heart" size={36} /></button>
+              <button type="button" className="saved-heart" aria-label={`Remove ${name} from saved`} onClick={() => { toggle(p.listingId); onRemoved(`${name} removed`, () => toggle(p.listingId)); }}><Icon name="wishlist-heart" size={36} /></button>
               <div>{p.price != null && <strong>{p.sizes.length > 1 && "From "}{rupees(p.price)}</strong>}<CardButton product={p} wide /></div>
             </li>
           );

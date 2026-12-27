@@ -83,6 +83,12 @@ body:has(.hero) .header:not(.past) .logo-cream { display: none; }
 .product-media, .line-thumb, .past-orders .thumb { border-radius: 3px; }
 .card-btn:hover, .wish:hover { transform: none; }
 .wish { background: #fff; color: var(--brand); box-shadow: var(--line); }
+.wish .icon { padding: 4px; border-radius: 0; }
+.wish.on { background: #f7dfe1; box-shadow: inset 0 0 0 2px var(--brand); } /* saved */
+.card-btn { background: #fff; box-shadow: inset 0 0 0 1px var(--brand); }
+.card-btn .icon { padding: 5px; border-radius: 0; }
+.saved-heart { background: #fff; box-shadow: var(--line); }
+.saved-heart .icon { padding: 3px; border-radius: 0; box-shadow: none; }
 
 /* How it works */
 .how { background: var(--stone); }

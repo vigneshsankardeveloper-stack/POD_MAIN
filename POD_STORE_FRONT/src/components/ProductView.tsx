@@ -106,7 +106,9 @@ export default function ProductView({ start }: { start: Product }) {
 
   return (
     <div className="product">
-      <Mockup className="product-media" rendered={colour?.mockup} baseImage={colour?.image || style.image} printBox={style.printBox} art={product.image} alt={product.title} tint={colour?.hex} />
+      <div className="product-photo">
+        <Mockup className="product-media" rendered={colour?.mockup} baseImage={colour?.image || style.image} printBox={style.printBox} art={product.image} alt={product.title} tint={colour?.hex} />
+      </div>
 
       <div className="product-info">
         <nav className="crumbs muted small" aria-label="Breadcrumb"><Link href="/#shop">Shop</Link> / <Link href={`/?type=${product.productType.slug}#shop`}>{product.productType.name}</Link></nav>
